@@ -418,21 +418,21 @@ async function syncAll(){
     var pulledStu=false, pulledTxn=false, pulledSet=false, pulledLk=false;
     if(rs[0]&&!rs[0].error&&Array.isArray(rs[0].data)){
       pulledStu=true;
-      MIRROR.sl_students=mergeCore(MIRROR.sl_students,rs[0].data,{isPending:function(k){return pendHas(PK_STU+k);}}); mirrorSave('sl_students');
+      MIRROR.sl_students=mergeCore(MIRROR.sl_students,rs[0].data,{isPending:function(k){return pendHas(PK_STU+k);},pendKey:function(k){return PK_STU+k;}}); mirrorSave('sl_students');
     }
     if(rs[1]&&!rs[1].error&&Array.isArray(rs[1].data)){
       pulledTxn=true;
-      MIRROR.sl_transactions=mergeCore(MIRROR.sl_transactions,rs[1].data,{isPending:function(k){return pendHas(PK_TXN+k);}}); mirrorSave('sl_transactions');
+      MIRROR.sl_transactions=mergeCore(MIRROR.sl_transactions,rs[1].data,{isPending:function(k){return pendHas(PK_TXN+k);},pendKey:function(k){return PK_TXN+k;}}); mirrorSave('sl_transactions');
     }
     // slStripSecrets רץ לפני המיזוג — סוד אינו נכנס למראה בשום מסלול.
     if(rs[2]&&!rs[2].error&&Array.isArray(rs[2].data)){
       pulledSet=true;
       var setRows=slStripMeta(rs[2].data);
-      MIRROR[KV_TABLE]=mergeCore(MIRROR[KV_TABLE],setRows,{key:'key',isPending:function(k){return pendHas(PK_SET+k);}}); mirrorSave(KV_TABLE);
+      MIRROR[KV_TABLE]=mergeCore(MIRROR[KV_TABLE],setRows,{key:'key',isPending:function(k){return pendHas(PK_SET+k);},pendKey:function(k){return PK_SET+k;}}); mirrorSave(KV_TABLE);
     }
     if(rs[3]&&!rs[3].error&&Array.isArray(rs[3].data)){
       pulledLk=true;
-      MIRROR.sl_lookups=mergeCore(MIRROR.sl_lookups,rs[3].data,{isPending:function(k){return pendHas(PK_LK+k);}}); mirrorSave('sl_lookups');
+      MIRROR.sl_lookups=mergeCore(MIRROR.sl_lookups,rs[3].data,{isPending:function(k){return pendHas(PK_LK+k);},pendKey:function(k){return PK_LK+k;}}); mirrorSave('sl_lookups');
     }
     slApplyMirror();
     pullRender(shell.refreshUI);
