@@ -285,16 +285,18 @@ function renderStudentCard(){
 }
 
 // ── עריכת פרטי התלמיד — חלון מעל הכרטיס, כמו עריכת הכרטיס בגיוס: שמירה בכפתור, והמחיקה מתוכו ──
-// שם · שיעור · מחזור · שכ״ל חודשי בשורה אחת; מתחתם תקופות הפעילות, ומתחתן שכר לתקופה — במראה משלו.
+// שם · שכ״ל חודשי · שיעור · מחזור — ארבעה שווים בשורה אחת (בטלפון — שתיים); שכ״ל ריק — ברירת המחדל בטקסט הממלא; מתחתם תקופות הפעילות, ומתחתן שכר לתקופה — במראה משלו.
 // «השלמת חוב בוגרים» — השם בלבד; השלוחים — בלי מחזור.
+// שכ״ל ריק — ברירת המחדל של השיעור, בטקסט הממלא: שיהיה ברור שלא הוזן שכר אישי.
+function tuPh(cls){var d=slDefaultTuition({cls:cls});return d>0?'ברירת מחדל · '+fmt(d):'ברירת מחדל';}
 function openStudentEdit(){
   var s=scStudent();if(!s)return;
   var cs=s.card_settings||{},free=!!CLS_NO_TUITION[s.cls];
   var body='<div class="se-row">'+
-      '<label class="frm-row se-name"><span class="frm-lbl">שם</span><input id="sc-edit-name" type="text" value="'+esc(s.name)+'"></label>'+
-      (free?'':'<label class="frm-row"><span class="frm-lbl">שיעור</span><select id="sc-edit-cls" data-chg="sc-cls">'+clsOptions(s.cls)+'</select></label>'+
-      '<label class="frm-row'+(CLS_NO_CYCLE[s.cls]?' hidden':'')+'" id="sc-cycle-row"><span class="frm-lbl">מחזור</span><select id="sc-edit-cycle">'+cycleOptions(slCycleOf(s),true)+'</select></label>'+
-      '<label class="frm-row"><span class="frm-lbl">שכ״ל חודשי</span><input id="sc-edit-tuition" type="text" inputmode="decimal" data-amt placeholder="ברירת מחדל"></label>')+
+      '<label class="frm-row"><span class="frm-lbl">שם</span><input id="sc-edit-name" type="text" value="'+esc(s.name)+'"></label>'+
+      (free?'':'<label class="frm-row"><span class="frm-lbl">שכ״ל חודשי</span><input id="sc-edit-tuition" type="text" inputmode="decimal" data-amt placeholder="'+esc(tuPh(s.cls))+'"></label>'+
+      '<label class="frm-row"><span class="frm-lbl">שיעור</span><select id="sc-edit-cls" data-chg="sc-cls">'+clsOptions(s.cls)+'</select></label>'+
+      '<label class="frm-row'+(CLS_NO_CYCLE[s.cls]?' hidden':'')+'" id="sc-cycle-row"><span class="frm-lbl">מחזור</span><select id="sc-edit-cycle">'+cycleOptions(slCycleOf(s),true)+'</select></label>')+
     '</div>'+
     (free?'':'<div class="frm-row"><span class="frm-lbl">תקופות פעילות</span><div id="sc-periods">'+PER.editorHTML(slPeriods(s))+'</div></div>'+
     '<div class="tp-box"><div class="tp-box-t">'+icon('cash')+'<span><b>שכר לתקופה</b> — חל רק בחודשים שבתקופה, ושאר החודשים לפי השכר הנקוב</span></div>'+
@@ -307,7 +309,7 @@ function openStudentEdit(){
 }
 
 // ── שכר לתקופה ──
-// שורה לכל תקופה — «מ» · «עד» («והלאה» — בלי סוף) · סכום · הסרה, ו«+ שכר לתקופה»; באותה צורה של עורך התקופות (per-row).
+// שורה לכל תקופה — סכום · «תחילה» · «סוף» («והלאה» — בלי סוף) · הסרה, ו«+ שכר לתקופה»; באותה צורה של עורך התקופות (per-row).
 function tpOptions(cur,open){
   var ks=[],k=monthKeyAdd(monthKeyOf(dayToday()),-36);
   for(var i=0;i<=48;i++){ks.push(k);k=monthKeyAdd(k,1);}
@@ -318,8 +320,8 @@ function tpOptions(cur,open){
 function tpRowHTML(p){
   return '<div class="per-row tp-row" data-tp-row>'+
     '<label class="per-lbl">סכום<input aria-label="סכום חודשי" data-f="amount" data-amt type="text" inputmode="decimal" value="'+(p.amount==null?'':esc(String(p.amount)))+'" data-kent></label>'+
-    '<label class="per-lbl">מ<select aria-label="חודש תחילה" data-f="start">'+tpOptions(p.start,false)+'</select></label>'+
-    '<label class="per-lbl">עד<select aria-label="חודש סוף" data-f="end">'+tpOptions(p.end||'',true)+'</select></label>'+
+    '<label class="per-lbl">תחילה<select aria-label="חודש תחילה" data-f="start">'+tpOptions(p.start,false)+'</select></label>'+
+    '<label class="per-lbl">סוף<select aria-label="חודש סוף" data-f="end">'+tpOptions(p.end||'',true)+'</select></label>'+
     '<button type="button" data-act="tp-remove" class="per-del" aria-label="הסרת השכר לתקופה">'+icon('close')+'</button>'+
   '</div>';
 }
@@ -419,6 +421,7 @@ function renderScAnnual(){
 function scClsChanged(){
   var cls=document.getElementById('sc-edit-cls').value;
   document.getElementById('sc-cycle-row').classList.toggle('hidden',!!CLS_NO_CYCLE[cls]);
+  var t=document.getElementById('sc-edit-tuition');if(t)t.placeholder=tuPh(cls);
   var c=slCycleFor(cls);if(!c)return;
   document.getElementById('sc-edit-cycle').innerHTML=cycleOptions(c,true);
 }

@@ -169,11 +169,11 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 /* «הנחות (יעד 10%)» בשורה אחת — כך הסכום והתווית בגובה הקוביות הסמוכות. */
 .kpi-l small{font-size:var(--fs-1);font-weight:600;color:var(--text-3)}
 /* עריכת פרטי התלמיד — שם · שיעור · מחזור · שכ״ל חודשי בשורה אחת; השם רחב מהשאר */
-/* בטלפון — שתי שורות: שם · שיעור, ומחזור · שכ״ל; ארבעה בשורה אחת שם היו חותכים את הערכים */
-.se-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:var(--sp-3);align-items:end}
+/* ארבעה שדות שווים — שם · שכ״ל חודשי · שיעור · מחזור; בטלפון שתי שורות: שם ושכ״ל, ומתחתם שיעור ומחזור */
+.se-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sp-3);align-items:end}
 /* החלון רחב יותר כשבו עריכת התלמיד — ארבעת השדות נכנסים בשורה אחת */
 .sheet:has(.se-row){max-width:660px}
-@media (min-width:700px){.se-row{display:flex;gap:var(--sp-3)}.se-row > .frm-row{flex:1 1 0;min-width:0}.se-row > .se-name{flex:1.7 1 0}}
+@media (min-width:700px){.se-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .se-row select,.se-row input{padding-inline:var(--sp-3)}
 /* שכר לתקופה — מראה משלו, שלא יתחלף בתקופות הפעילות: אזור בגוון הזהב, והסכום ראשון בשורה */
 .tp-box{background:color-mix(in srgb,var(--gold) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:var(--r-5);padding:var(--sp-5);margin-top:var(--sp-5)}
@@ -182,9 +182,15 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .tp-box-t b{color:var(--text)}
 .tp-box .per-row{border-color:color-mix(in srgb,var(--gold) 35%,var(--border))}
 .tp-box .per-add{border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:transparent;color:var(--text)}
-.per-row.tp-row{grid-template-columns:5.5rem 1fr 1fr}
+/* בטלפון — הסכום בשורה משלו, ומתחתיו תחילה וסוף; ממסך רחב — שלושתם בשורה */
+.per-row.tp-row{grid-template-columns:1fr 1fr}
+.per-row.tp-row .per-lbl:first-child{grid-column:1/-1}
+@media (min-width:700px){.per-row.tp-row{grid-template-columns:7rem 1fr 1fr}.per-row.tp-row .per-lbl:first-child{grid-column:auto}}
+#sc-edit-tuition::placeholder{font-size:var(--fs-2)}
 .tp-row [data-f="amount"]{color:var(--gold);font-weight:800}
-.per-row .per-lbl input{display:block;width:100%;min-width:0;height:44px;margin:0;border:1.5px solid var(--border);border-radius:var(--r-4);padding:0 var(--sp-2);font:inherit;font-size:var(--fs-3);font-weight:600;background:var(--card);color:var(--text);box-sizing:border-box}
+.per-row .per-lbl input{display:block;width:100%;min-width:0;height:44px;margin:0;border:1.5px solid var(--border);border-radius:var(--r-4);padding:0 var(--sp-4);font:inherit;font-size:var(--fs-3);font-weight:600;background-color:var(--card);color:var(--text);box-sizing:border-box}
+/* הסכום — ה-₪ של הליבה בקצה, ומקום בשבילו */
+.per-row .per-lbl input[data-amt]{padding-inline-end:2.2em}
 .ring{--p:0;--c:var(--text-3);position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
   background:conic-gradient(var(--card-2) calc((100 - var(--p)) * 1%),var(--c) 0)}
 .ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card)}
@@ -459,7 +465,8 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .tab-btn .ti .ico{width:22px;height:22px}
 .admin-ico{display:inline-flex;align-items:center;justify-content:center}
 .sc-close .ico{width:20px;height:20px;vertical-align:middle}
-.per-row.tp-row .per-lbl select,.per-row.tp-row .per-lbl input{font-size:var(--fs-2);padding:0 var(--sp-1)}
+.per-row.tp-row .per-lbl select{font-size:var(--fs-2);padding:0 var(--sp-1)}
+.per-row.tp-row .per-lbl input{font-size:var(--fs-2)}
 
 /* שיתוף כתמונה — כמו בגיוס (app/snap.js): שורש מחוץ לתצוגה, ברוחב קבוע; בלי כפתורי עריכה ובלי ההסבר הפנימי שמתחת ליתרת הזכות */
 .snap{position:fixed;top:0;left:-10000px;width:720px;padding:var(--sp-7);background:var(--bg);direction:rtl;color:var(--text)}
