@@ -466,7 +466,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .tab-btn .ti .ico{width:22px;height:22px}
 .admin-ico{display:inline-flex;align-items:center;justify-content:center}
 .sc-close .ico{width:20px;height:20px;vertical-align:middle}
-.per-row.tp-row .per-lbl select{font-size:var(--fs-2);padding:0 var(--sp-1)}
+.per-row.tp-row .per-lbl select{font-size:var(--fs-2)}
 .per-row.tp-row .per-lbl input{font-size:var(--fs-2)}
 
 /* שיתוף כתמונה — כמו בגיוס (app/snap.js): שורש מחוץ לתצוגה, ברוחב קבוע; בלי כפתורי עריכה ובלי ההסבר הפנימי שמתחת ליתרת הזכות */
