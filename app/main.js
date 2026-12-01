@@ -1,13 +1,14 @@
 // app/main.js — העלייה, מפת הפעולות והניווט
 import { DAY_MONTHS, MSG_SAVED, appConfigure, dayNoon, dayToday, getDeviceId } from '../core/util.js';
-import { eraKeys, pendAlertDismiss, pendCount, runSave, sbWatch,
+import { eraKeys, pendCount, runSave, sbWatch,
          schedulePush } from '../core/sync.js';
 import { lsOpen } from '../core/storage.js';
 import { MIRROR, mirrorKey, mirrorTables } from '../core/mirror.js';
 import { logAwait } from '../core/backup.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
-import { actWire, closeAsk, closeModal, comboFocus, comboInput, comboMore, comboPick, dragCancel, dragDown, dragMove, dragUp, esc, modalDismiss, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
+import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comboMore, comboPick, dragCancel, dragDown, dragMove, dragUp,
+         esc, modalDismiss, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
 import { KV_TABLE, MSG_CHANGE_NOT_SAVED, PUSH_TABLES, SL_NEVER_MIRROR_SETTINGS, MSG_STUDENT_ADDED, MSG_TXN_SAVED } from './constants.js';
 import { S, shell } from './state.js';
 import { icon } from './icons.js';
@@ -194,8 +195,7 @@ var DOM_ACTIONS = {
   'sw-apply':            function (el) { swApply(el); },
   'sw-dismiss':          function () { swHideUpdate(); },
   // התראות התשתית נבנות ב-JS — לכן הן מנותבות במפה ולא במאזין ישיר על הכפתור.
-  'ls-alert-close':      function () { var el = document.getElementById('ls-alert'); if (el) el.remove(); },
-  'pend-alert-ok':       function () { pendAlertDismiss(); },
+  'alert-close':         function (el) { alertClose(el); },
   'txn-del':     function (el) { deleteTxn(el.getAttribute('data-id')); },
   'method-pick':           function (el) { txnMethodPick(el); },
   'txn-edit':    function (el) { openTxnEdit(el.getAttribute('data-id')); },
