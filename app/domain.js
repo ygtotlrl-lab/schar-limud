@@ -1,5 +1,5 @@
 // app/domain.js — הסנכרון, הכתיבה המקומית, החישוב והתאריכים
-import { DAY_MONTHS, MSG_LOAD_FAIL_PRE, MSG_SYNC_BACK, dayNoon, dayToday, errMsg, isNetErr,
+import { DAY_MONTHS, MSG_LOAD_FAIL, MSG_SYNC_BACK, dayNoon, dayToday, errMsg, isNetErr,
          kvParse, sortCompare } from '../core/util.js';
 import { PL_STAMP_KEY, _rowsPaged, ctxEpoch, ctxStale, idEq, mergeCore,
          newClientId, pendAll, pendClearMany, pendFailed, pendHas, pendMark, pendMarkMany,
@@ -10,7 +10,7 @@ import { hebYearLabelFull } from '../core/hebrew.js';
 import { esc, pullRender, toast } from '../core/ui.js';
 import { periodsEngine } from '../core/periods.js';
 import { CLS_CYCLE_ADD, CLS_LIST, CLS_NAME, CLS_NO_CYCLE, CLS_NO_TUITION, CLS_TUITION_KEY, CREDIT_METHOD, CREDIT_METHOD_OLD, DEBT_METHOD, DEBT_METHOD_OLD, KV_TABLE, LK_METHOD, MSG_END_BEFORE_START,
-         MSG_LOAD_FAIL_POST, MSG_PERIOD_NONE, MSG_PERIOD_OPEN_LAST, MSG_PERIOD_OVERLAP, SL_NEVER_MIRROR_SETTINGS,
+         MSG_PERIOD_NONE, MSG_PERIOD_OPEN_LAST, MSG_PERIOD_OVERLAP, SL_NEVER_MIRROR_SETTINGS,
          YEAR_MONTHS } from './constants.js';
 import { S, shell } from './state.js';
 import { icon } from './icons.js';
@@ -457,7 +457,7 @@ async function syncAll(){
     // אזהרה פעם אחת בלבד — הסנכרון רץ כל 3 שניות.
     if(errs.length){
       console.error('[sync] נכשלו:',errs.join(', '));
-      if(!S._syncWarned){S._syncWarned=true;toast(MSG_LOAD_FAIL_PRE+errs.join(', ')+MSG_LOAD_FAIL_POST,4000, 'warn');}
+      if(!S._syncWarned){S._syncWarned=true;toast(MSG_LOAD_FAIL,4000, 'warn');}
     }else if(S._syncWarned){S._syncWarned=false;toast(MSG_SYNC_BACK, null, 'good');}
   }catch(e){
     S._lastSyncOk=false;
