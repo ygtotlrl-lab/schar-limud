@@ -448,7 +448,19 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
    בחלון רחב העמודה מתרחבת — המסכים כאן טבלאות, ורוחב קצוב מקפל את שורת התנועה לשתיים.
    הסרגל התחתון מתרחב איתה — הוא נמדד לרוחב העמודה ולא לרוחב החלון. 
    360 · 900 — אין שינוי: הפריסה הבסיסית היא של הטלפון, והעמודה מתרחבת רק במסך רחב. */
-@media (min-width:1200px){:root{--col:1040px}}
+@media (min-width:1200px){:root{--col:1100px}}
+/* מ-1200px — כמו בהנהלה: הפס העליון לכל רוחב הדף, ושורת הניווט בתוכו — שם המסך · הלשוניות · הסמל;
+   הלשונית — אייקון ותווית בשורה, והפעילה כולה ברך הזהות; והתוכן — בעמודה שבמרכז, בלי מקום לשורה התחתונה */
+@media (min-width:1200px){
+  .app{max-width:none}
+  .topnav{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--sp-7);padding:var(--sp-5) var(--sp-7)}
+  .tabbar{position:static;height:auto;padding:0;margin:0;max-width:none;background:none;border-radius:0;overflow:visible;gap:var(--sp-2)}
+  .tab-btn{flex:none;flex-direction:row;gap:var(--sp-3);font-size:var(--fs-3);padding:var(--sp-3) var(--sp-5);border-radius:var(--r-7)}
+  .tab-btn .ti{width:auto;height:auto;background:none!important}
+  .tab-btn.active{background:var(--brand-soft)}
+  #view{max-width:var(--col);margin:0 auto}
+  .panel{padding-bottom:var(--sp-7)}
+}
 @media (min-width:640px){
   .tbl.pivot td,.tbl.pivot th{padding:var(--sp-4) var(--sp-5)}
 }
