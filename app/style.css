@@ -196,7 +196,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card)}
 .ring b{position:relative;font-size:var(--fs-3);font-weight:800;color:var(--c);font-variant-numeric:tabular-nums}
 .ring.st-1{--c:var(--bad)}.ring.st-2{--c:var(--gold)}.ring.st-3{--c:var(--credit)}.ring.st-4{--c:var(--ok)}
-.btn{display:inline-flex;align-items:center;gap:var(--sp-3);background:var(--brand-soft);color:var(--brand-ink);border:none;border-radius:var(--r-7);padding:var(--sp-4) var(--sp-6);font-family:Heebo;font-size:var(--fs-3);font-weight:700;cursor:pointer;transition:background var(--dur-2);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:var(--sp-3);background:var(--brand-soft);color:var(--brand-ink);border:none;border-radius:var(--r-7);padding:var(--sp-4) var(--sp-6);font-family:Heebo;font-size:var(--fs-3);font-weight:700;cursor:pointer;transition:background var(--dur-2)}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:var(--op-3);cursor:default}
 .btn.out{background:var(--card);border:1.5px solid var(--text);color:var(--text)}
