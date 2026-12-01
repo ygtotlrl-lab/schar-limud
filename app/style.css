@@ -290,7 +290,8 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .req-cell{text-align:center;color:var(--text-2)}
 .bal-cell{text-align:center}
 .month-cell{white-space:nowrap}
-.off-cell{font-size:var(--fs-2);text-align:center}
+.month-off .paid-cell{color:var(--text-3);font-weight:400}
+.off-tag{display:inline-block;margin-inline-start:var(--sp-3);padding:0 var(--sp-3);border-radius:999px;background:var(--card-2);color:var(--text-3);font-size:var(--fs-1);font-weight:600;vertical-align:middle}
 .year-label{font-weight:700;color:var(--text);font-size:var(--fs-4);min-width:120px;text-align:center}
 .year-nav{align-items:center;display:flex;gap:var(--sp-4)}
 /* הגרף — אותו רכיב משותף (bar), ערוך כאן כעמודות: עמודה לכל חודש, והיעד — קו מקווקו בגובהו */

@@ -370,7 +370,8 @@ function annualHTML(s,year,noTx){
     rows+='<tr class="debt-row"><td class="month-cell">'+stIcon(icon('repeatBack'))+BAL_DEBT_IN+'</td><td class="req-cell">'+fmt(db.req)+'</td><td class="paid-cell">'+fmt(db.paid)+'</td><td class="bal-cell '+(dbb>=0?'amt-ok':'amt-bad')+'">'+(dbb>=0?'+':'')+fmt(dbb)+'</td></tr>';}
   YEAR_MONTHS.forEach(function(m){
     var i=dist[m]||{req:studentTuition(s,acadMonthKey(year,m)),paid:0};
-    if(i.off){rows+='<tr class="month-off"><td class="month-cell">'+monthLabel(year,m)+'</td><td class="off-cell req-cell" colspan="3">לא היה בישיבה</td></tr>';return;}
+    // מחוץ לתקופות — מקף בכל עמודה, באותו יישור כמו המספרים, והסיבה בתגית ליד החודש
+    if(i.off){rows+='<tr class="month-off"><td class="month-cell">'+monthLabel(year,m)+'<span class="off-tag">לא בישיבה</span></td><td class="req-cell">—</td><td class="paid-cell">—</td><td class="bal-cell">—</td></tr>';return;}
     var b=i.paid-i.req;tR+=i.req;tP+=i.paid;var bc=b>=0?'amt-ok':i.paid>0?'amt-warn':'amt-bad';
     rows+='<tr><td class="month-cell">'+monthLabel(year,m)+'</td><td class="req-cell">'+fmt(i.req)+'</td><td class="paid-cell">'+fmt(i.paid)+'</td><td class="bal-cell '+bc+'">'+(b>=0?'+':'')+fmt(b)+'</td></tr>';
   });
@@ -379,7 +380,7 @@ function annualHTML(s,year,noTx){
   // יתרת הזכות — כמו השורה של הזיכוי שעבר: הסכום בעמודת «שולם», בלי להיכנס לסה״כ — כי העודף אינו נכנס לסה״כ ממילא; היתרה שנשארה (dist.credit) — בלעדיו.
   if(dist.creditOut)rows+='<tr class="credit-row"><td class="month-cell">'+stIcon(icon('repeat'))+BAL_CREDIT_OUT+'</td><td class="req-cell">—</td><td class="paid-cell">'+fmt(dist.creditOut)+'</td><td class="bal-cell credit-in">'+BAL_MOVED+'</td></tr>';
   var tb=tP-tR,tf='<tr class="sum-row"><td>סה"כ</td><td class="req-cell">'+fmt(tR)+'</td><td class="paid-cell">'+fmt(tP)+'</td><td class="bal-cell '+(tb>=0?'amt-ok':'amt-bad')+'">'+(tb>=0?'+':'')+fmt(tb)+'</td></tr>';
-  var html='<div class="table-scroll"><table class="tbl"><thead><tr><th>חודש</th><th>דרישה</th><th>שולם</th><th>יתרה</th></tr></thead><tbody>'+rows+'</tbody><tfoot>'+tf+'</tfoot></table></div>';
+  var html='<div class="table-scroll"><table class="tbl"><thead><tr><th>חודש</th><th class="num">דרישה</th><th class="num">שולם</th><th class="num">יתרה</th></tr></thead><tbody>'+rows+'</tbody><tfoot>'+tf+'</tfoot></table></div>';
   // יתרת זכות מוצגת בשורה נפרדת ובצבע נפרד — אינה נכנסת ל«סה״כ שולם» ואינה מקזזת את שורת החוב.
   var cr=distCredit(dist);
   if(cr>0)html+='<div class="credit-note"><span>'+stIcon(icon('repeat'))+BAL_CREDIT+'</span><span>&#8362;'+fmt(cr)+'</span></div>'+
@@ -400,7 +401,7 @@ function freeAnnualHTML(s,year,dist,noTx){
   YEAR_MONTHS.forEach(function(m){var p=(dist[m]&&dist[m].paid)||0;tP+=p;
     rows+='<tr><td class="month-cell">'+monthLabel(year,m)+'</td><td class="paid-cell">'+(p?fmt(p):'—')+'</td></tr>';});
   var yt=yearTxns(s,year);
-  var tbl='<div class="table-scroll"><table class="tbl"><thead><tr><th>חודש</th><th>שולם</th></tr></thead><tbody>'+rows+'</tbody>'+
+  var tbl='<div class="table-scroll"><table class="tbl"><thead><tr><th>חודש</th><th class="num">שולם</th></tr></thead><tbody>'+rows+'</tbody>'+
     '<tfoot><tr class="sum-row"><td>סה"כ</td><td class="paid-cell">'+fmt(Math.round(tP*100)/100)+'</td></tr></tfoot></table></div>';
   if(noTx)return tbl;
   return tbl+'<div class="sc-part"><div class="sc-sub-title">תשלומים בשנה זו</div>'+(txnListHTML(yt,false)||'<div class="empty">אין תשלומים בשנה זו</div>')+'</div>';
