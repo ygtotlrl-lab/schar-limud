@@ -99,8 +99,6 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .notes-ta{width:100%;min-height:180px;resize:vertical;border:1.5px solid var(--border);border-radius:var(--r-5);padding:var(--sp-5);font-family:Heebo;font-size:var(--fs-4);line-height:var(--lh-3);background:var(--card);color:var(--text);outline:none}
 .notes-ta:focus{border-color:var(--brand-fill)}
 .notes-st{font-size:var(--fs-2);color:var(--text-3)}
-/* «השלמת חוב בוגרים» ברשימת התלמידים — מסגרת מקווקוות: כרטיס אחד ולא תלמידים */
-.sc-grp-free{border:1.5px dashed var(--brand-fill)}
 /* קוביות הסיכום בראש לוח הבקרה */
 .dash-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4);margin-bottom:var(--sp-4)}
 /* זוגות בכל רוחב: הסכומים, ומתחתם שלוש שורות — עד החודש · עד החודש כולל מראש · עד סוף השנה; לפי התלמידים מימין ולפי החובה משמאל */
@@ -170,8 +168,22 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .disc-tot .amt-bad{color:var(--bad)}.disc-tot .amt-ok{color:var(--ok)}
 /* «הנחות (יעד 10%)» בשורה אחת — כך הסכום והתווית בגובה הקוביות הסמוכות. */
 .kpi-l small{font-size:var(--fs-1);font-weight:600;color:var(--text-3)}
-/* שכר לתקופה — שלושה שדות בשורה, באותה צורה של עורך התקופות */
-.per-row.tp-row{grid-template-columns:1fr 1fr 5.5rem}
+/* עריכת פרטי התלמיד — שם · שיעור · מחזור · שכ״ל חודשי בשורה אחת; השם רחב מהשאר */
+/* בטלפון — שתי שורות: שם · שיעור, ומחזור · שכ״ל; ארבעה בשורה אחת שם היו חותכים את הערכים */
+.se-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:var(--sp-3);align-items:end}
+/* החלון רחב יותר כשבו עריכת התלמיד — ארבעת השדות נכנסים בשורה אחת */
+.sheet:has(.se-row){max-width:660px}
+@media (min-width:700px){.se-row{display:flex;gap:var(--sp-3)}.se-row > .frm-row{flex:1 1 0;min-width:0}.se-row > .se-name{flex:1.7 1 0}}
+.se-row select,.se-row input{padding-inline:var(--sp-3)}
+/* שכר לתקופה — מראה משלו, שלא יתחלף בתקופות הפעילות: אזור בגוון הזהב, והסכום ראשון בשורה */
+.tp-box{background:color-mix(in srgb,var(--gold) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:var(--r-5);padding:var(--sp-5);margin-top:var(--sp-5)}
+.tp-box-t{display:flex;gap:var(--sp-3);align-items:flex-start;font-size:var(--fs-2);color:var(--text-2);line-height:1.5;margin-bottom:var(--sp-4)}
+.tp-box-t .ico{flex:none;width:18px;height:18px;color:var(--gold);margin-top:2px}
+.tp-box-t b{color:var(--text)}
+.tp-box .per-row{border-color:color-mix(in srgb,var(--gold) 35%,var(--border))}
+.tp-box .per-add{border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:transparent;color:var(--text)}
+.per-row.tp-row{grid-template-columns:5.5rem 1fr 1fr}
+.tp-row [data-f="amount"]{color:var(--gold);font-weight:800}
 .per-row .per-lbl input{display:block;width:100%;min-width:0;height:44px;margin:0;border:1.5px solid var(--border);border-radius:var(--r-4);padding:0 var(--sp-2);font:inherit;font-size:var(--fs-3);font-weight:600;background:var(--card);color:var(--text);box-sizing:border-box}
 .ring{--p:0;--c:var(--text-3);position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
   background:conic-gradient(var(--card-2) calc((100 - var(--p)) * 1%),var(--c) 0)}
@@ -314,12 +326,11 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .credit-note.debt-note{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 .credit-sub{font-size:var(--fs-2);color:var(--text-3);margin-top:var(--sp-3);padding:0 var(--sp-2);line-height:var(--lh-3)}
 /* ── רשימת התלמידים ──
-   קבוצה לכל שיעור באזור לבן; מתחת לקו «טופלו החודש» האזורים שקופים למחצה והשורות שקטות. */
+   קבוצה לכל שיעור, ובה אריחים כמו הכרטיסים בגיוס; מתחת לקו «טופלו החודש» האריחים שקטים. */
 .sc-search{margin-bottom:var(--sp-6)}
 .sc-q{width:100%;border:2px solid var(--brand-line);border-radius:var(--r-5);padding:var(--sp-5) var(--sp-6);font-family:Heebo;font-size:var(--fs-4);background:var(--card);color:var(--text);outline:none;transition:border var(--dur-2)}
 .sc-q:focus{border-color:var(--brand-fill)}
-.sc-grp{background:var(--card);border-radius:var(--radius);padding:var(--sp-5) var(--sp-6);margin-bottom:var(--sp-5);display:flex;flex-direction:column}
-.sc-grp.is-done{background:var(--card-soft)}
+.sc-grp{margin-bottom:var(--sp-6);display:flex;flex-direction:column}
 .sc-grp-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-2)}
 .sc-grp-hd h3{font-size:var(--fs-4);font-weight:800;color:var(--brand-ink)}
 .sc-grp-cnt{background:var(--brand-fill);color:var(--on-brand);font-size:var(--fs-1);font-weight:800;padding:var(--sp-1) var(--sp-4);border-radius:var(--r-7);white-space:nowrap}
@@ -351,11 +362,8 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .sc-close:focus-visible{outline:2px solid var(--brand-fill);outline-offset:2px}
 /* הכרטיס בתוך הרשימה — מסגרת בירוק הבהיר, והשורה שמעליו מסומנת. */
 .sc-card{margin:var(--sp-2) 0 var(--sp-5);border:2px solid var(--brand-line);box-shadow:none}
-.stu-row.is-open{background:var(--card-2);border-bottom-color:transparent}
-.stu-row.is-open .student-name{color:var(--brand-ink);font-weight:800}
+.stu-row.is-open{border-color:var(--brand-fill);box-shadow:0 0 0 2px var(--brand-fill)}
 .acc-hdr-split{border-top:1px solid var(--border)}
-/* «הגדרות תלמיד» בראש הכרטיס — צמוד לפס, והקו מתחתיו */
-.sc-hdr + .acc-hdr-split{border-top:0;border-bottom:1px solid var(--border)}
 .credit-mark{font-weight:700;color:var(--credit)}
 .debt-mark{font-weight:700;color:var(--bad)}
 .debt-row{background:var(--bad-soft)}
@@ -363,7 +371,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .credit-row{background:var(--creditl)}
 .credit-row .month-cell{color:var(--credit);font-weight:700}
 .credit-row .credit-in{color:var(--credit);font-size:var(--fs-1);font-weight:600}
-.student-name{font-weight:600}
+.student-name{font-weight:750;font-size:var(--fs-4);line-height:1.25}
 .sum-row{font-weight:700;background:var(--bg)}
 /* ── הגדרות ── */
 .set-list-item{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-4) var(--sp-6);border-bottom:1px solid var(--border);gap:var(--sp-4)}
@@ -376,17 +384,22 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .grip{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:none;
   color:var(--text-3);font-size:var(--fs-4);touch-action:none;cursor:grab}
 .grip:active{cursor:grabbing;color:var(--text)}
-/* רשימת התלמידים — שורה לכל תלמיד: סמל · שם ומצב החודש · יתרת זכות · «טופל»; הכרטיס הפתוח נפרש בשורה שמתחתיו. */
-.stu-list{display:flex;flex-direction:column;margin-top:var(--sp-2)}
-.stu-list > .sc-card{margin:var(--sp-2) 0 var(--sp-4)}
+/* רשימת התלמידים — אריח לכל תלמיד, כמו הכרטיסים בגיוס: אחד בשורה בטלפון, שניים מ-640px ושלושה מ-900px. */
+.stu-list{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-5);margin-top:var(--sp-3)}
+@media (min-width:640px){.stu-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.stu-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cw-in > .sc-card{margin:0;box-shadow:0 10px 30px var(--sh-2)}
 
-.stu-row{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-4) var(--sp-2);border-bottom:1px solid var(--border);border-radius:var(--r-4)}
-.stu-row:last-child{border-bottom:0}
-.stu-open{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-4);background:none;border:none;padding:0;
+.stu-row{display:flex;align-items:flex-start;gap:var(--sp-5);background:var(--card);border:1px solid var(--border);border-radius:var(--r-6);padding:var(--sp-6);box-shadow:var(--shadow)}
+.stu-row.is-free{border:1.5px dashed var(--brand-fill);box-shadow:none}
+.sc-grp.is-done .stu-row{background:var(--card-soft);box-shadow:none}
+.stu-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4);background:none;border:none;padding:0;
   font-family:Heebo;font-size:var(--fs-4);color:var(--text);text-align:right;cursor:pointer}
 .stu-open:focus-visible{outline:2px solid var(--brand-fill);outline-offset:2px;border-radius:var(--r-3)}
+.stu-hd{display:flex;align-items:flex-start;gap:var(--sp-4);min-width:0}
 .stu-txt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.stu-meta{font-size:var(--fs-2);color:var(--text-3)}
+.stu-ft{display:flex;justify-content:space-between;gap:var(--sp-4);font-size:var(--fs-2);color:var(--text-3);font-variant-numeric:tabular-nums}
 .stu-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
   background:var(--brand-soft);color:var(--brand-ink);font-weight:800;font-size:var(--fs-2)}
 .stu-name{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;min-width:0}
@@ -400,13 +413,13 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 @media (hover:hover){.stu-check:hover{border-color:var(--ok)}}
 .stu-row.is-handled .student-name{color:var(--text-2);font-weight:500}
 /* פס «בפועל / צפי» — הרכיב המשותף bar; זהב, וירוק כשהושג */
-.stu-prog{width:100%;height:5px;margin-top:var(--sp-2)}
+.stu-prog{width:100%;height:6px}
 .stu-prog i{background:var(--gold)}
 .stu-prog.full i{background:var(--ok)}
 .sc-grp-sum{margin-inline-start:auto;font-size:var(--fs-1);color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .stu-open .badge{flex:none}
 .sc-grp.is-done .stu-av{background:var(--card-2);color:var(--text-2)}
-@media (hover:hover){.stu-row:hover{background:var(--card-2)}}
+@media (hover:hover){.stu-row:hover{border-color:var(--brand-fill)}}
 
 .sc-hdr{background:var(--card);color:var(--text);padding:var(--sp-5) var(--sp-6);border-bottom:1px solid var(--border)}
 .sc-meta{font-size:var(--fs-3);color:var(--text-2)}

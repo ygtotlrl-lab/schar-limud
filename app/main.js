@@ -1,5 +1,5 @@
 // app/main.js — העלייה, מפת הפעולות והניווט
-import { DAY_MONTHS, appConfigure, dayNoon, dayToday, getDeviceId } from '../core/util.js';
+import { DAY_MONTHS, MSG_SAVED, appConfigure, dayNoon, dayToday, getDeviceId } from '../core/util.js';
 import { eraKeys, pendAlertDismiss, pendCount, runSave, sbWatch,
          schedulePush } from '../core/sync.js';
 import { lsOpen } from '../core/storage.js';
@@ -19,7 +19,7 @@ import { addListItem, deleteListItem, openListAdd, renderSettingsLists, renderSe
          screenSettingsHTML, toggleAcc } from './screens/settings.js';
 import { scShare, deleteStudent, doYearTransition, openAddStudent, openStudentsManage, openYearTransition,
          renderScAnnual, renderStudentPanel,
-         saveNewStudent, saveStudentSettings, scClsChanged, screenStudentHTML, studentArchiveToggle,
+         openStudentEdit, saveNewStudent, saveStudentSettings, scClsChanged, screenStudentHTML, studentArchiveToggle,
          studentBack, studentOpen, studentSearch, tpAddRow, tpRemoveRow } from './screens/student.js';
 import { deleteTxn, openTxnEdit, renderTxnLog, saveTxn, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnMethodPick,
          updateDropdowns } from './screens/txn.js';
@@ -217,6 +217,7 @@ var DOM_ACTIONS = {
   'disc-list':               function () { openDiscList(); },
   'disc-share':              function () { discShare(); },
   'sc-share':                function () { scShare(); },
+  'sc-edit':                 function () { openStudentEdit(); },
   'snap-part':               function (el) { snapSharePart(el); },
   'dash-prev-year':          function () { dashPrevYear(); },
   'dash-next-year':          function () { dashNextYear(); },
@@ -231,11 +232,11 @@ var DOM_ACTIONS = {
     refreshUI();
   },
   'per-add':                 function (el) { PER.addRow(el); },
-  'per-remove':              function (el) { var box = el.closest('[data-autosave]'); PER.removeRow(el); if (box) autosave(box); },
+  'per-remove':              function (el) { PER.removeRow(el); },
   'tp-add':                  function (el) { tpAddRow(el); },
-  'tp-remove':               function (el) { var box = el.closest('[data-autosave]'); tpRemoveRow(el); if (box) autosave(box); },
+  'tp-remove':               function (el) { tpRemoveRow(el); },
   'student-open-add':        function () { openAddStudent(); },
-  'student-settings-save':   function () { return runSave(saveStudentSettings); },
+  'student-settings-save':   function () { return runSave(saveStudentSettings, MSG_SAVED); },
   'txn-save':                function () { return runSave(saveTxn, MSG_TXN_SAVED); },
   'tuition-save':            function (el) { return runSave(function () { return saveDefaultTuition(el); }); },
 };
@@ -256,15 +257,12 @@ document.addEventListener('input', function (e) {
   if (el && el.dataset && el.dataset.inp === 'dash-notes') dashNotesInput();
 });
 
-// נתון קיים נשמר מיד, בלי כפתור («שמירה אוטומטית — נתון קיים» בטבלה) — ביציאה מהשדה ובבחירה, ו-Enter משחרר אותו:
-// הגדרות התלמיד שבכרטיס (המיכל נושא data-autosave) ושכר ברירת המחדל שבהגדרות.
-function autosave(box) { return DOM_ACTIONS['student-settings-save'](box); }
+// שכר ברירת המחדל שבהגדרות — נתון קיים, נשמר מיד ביציאה מהשדה («שמירה אוטומטית — נתון קיים» בטבלה).
 document.addEventListener('change', function (e) {
   var el = e.target;
   if (el && el.dataset && el.dataset.chg === 'sc-cls') scClsChanged();
   if (el && el.dataset && el.dataset.chg === 'dash-notes') dashNotesSave();
   if (el && el.dataset && el.dataset.chg === 'tuition') DOM_ACTIONS['tuition-save'](el);
-  if (el && el.closest && el.closest('[data-autosave]')) autosave(el.closest('[data-autosave]'));
 });
 
 // focus אינו עולה בעץ — ולכן focusin.

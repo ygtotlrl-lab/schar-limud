@@ -1,7 +1,7 @@
 // app/screens/student.js — רשימת התלמידים וכרטיס התלמיד
 import { MSG_SAVED_LOCAL, dayNoon, dayToday } from '../../core/util.js';
 import { idEq, schedulePush, tombKill } from '../../core/sync.js';
-import { amtSet, ask, cardWinHTML, esc, openModal, toast, uiNoDialog } from '../../core/ui.js';
+import { amtSet, ask, cardWinHTML, closeModal, esc, openModal, toast, uiNoDialog } from '../../core/ui.js';
 import { BAL_CREDIT, BAL_CREDIT_IN, BAL_CREDIT_OUT, BAL_DEBT, BAL_DEBT_IN, BAL_DEBT_OUT, BAL_MOVED, BAL_SPREAD, SNAP_APP, SNAP_CARD, SNAP_TXNS, SNAP_TXN_MAX, SNAP_YEAR, CLS_NAME, CLS_NO_CYCLE, CLS_NO_TUITION, CLS_PICK, CREDIT_METHOD, DEBT_METHOD, MSG_ADD_STUDENT, MSG_CHANGE_NOT_SAVED, MSG_CLS_REQUIRED,
          MSG_DEL_NOT_SAVED, MSG_DEL_STUDENT_ANON, MSG_DEL_STUDENT_POST, MSG_DEL_STUDENT_PRE,
          MSG_DEL_STUDENT_TITLE, MSG_STUDENTS_MANAGE, MSG_STUDENTS_UPDATED, MSG_YEAR_ROLL_TITLE, MSG_STUDENT_DELETED, MSG_STUDENT_SAVE_FAIL, MSG_YEAR_ROLL_DONE, MSG_YEAR_UNSET, MSG_CONFIRM,
@@ -40,41 +40,9 @@ function screenStudentHTML() {
       <div class="sc-hdr cw-band">
         <div class="sc-head">
           <div class="sc-meta" id="sc-meta"></div>
+          <button class="sc-close" data-act="sc-edit" aria-label="עריכת פרטי התלמיד" title="עריכה">${icon('edit')}</button>
           <button class="sc-close" data-act="sc-share" aria-label="שיתוף הכרטיס כתמונה" title="שיתוף">${icon('share')}</button>
           <button class="sc-close" data-act="sc-back" aria-label="סגירת הכרטיס" title="סגירה">${icon('close')}</button>
-        </div>
-      </div>
-      <div class="acc-hdr-split acc-hdr" data-act="acc-toggle" data-acc="sc-settings">
-        <span>${icon('edit')}הגדרות תלמיד</span><span id="acc-icon-sc-settings">${icon('down')}</span>
-      </div>
-      <!-- נתון קיים — נשמר מיד, ביציאה מהשדה ובבחירה, בלי כפתור («שמירה אוטומטית — נתון קיים» בטבלה) -->
-      <div class="acc-body" data-autosave id="acc-sc-settings">
-        <div class="frm-row">
-          <label for="sc-edit-name">שם</label>
-          <input id="sc-edit-name" type="text" data-kent>
-        </div>
-        <div class="frm-row sc-tu">
-          <label for="sc-edit-tuition">שכ"ל חודשי (ריק = ברירת מחדל)</label>
-          <input aria-label="ברירת מחדל" id="sc-edit-tuition" type="text" inputmode="decimal" data-amt placeholder="ברירת מחדל" data-kent>
-        </div>
-        <div class="frm-row sc-tu">
-          <span class="frm-lbl">שכר לתקופה — חל רק בחודשים שבתקופה, ושאר החודשים לפי השכר שמעל</span>
-          <div id="sc-tperiods"></div>
-        </div>
-        <div class="frm-row sc-tu">
-          <label for="sc-edit-cls">שיעור</label>
-          <select id="sc-edit-cls" data-chg="sc-cls"></select>
-        </div>
-        <div class="frm-row" id="sc-cycle-row">
-          <label for="sc-edit-cycle">מחזור</label>
-          <select id="sc-edit-cycle"></select>
-        </div>
-        <div class="frm-row sc-tu">
-          <span class="frm-lbl">תקופות פעילות</span>
-          <div id="sc-periods"></div>
-        </div>
-        <div class="row-acts">
-          <button class="btn sm danger" data-act="student-del">${icon('del')}מחיקת התלמיד</button>
         </div>
       </div>
       <div class="sc-annual">
@@ -96,8 +64,8 @@ function screenStudentHTML() {
 // ── רשימת התלמידים ──
 // הרשימה — מי שיש לו תקופה בחודש הנוכחי או אחריו, מקובץ לפי שיעור: שלא טופלו החודש — מעל הקו, ושטופלו — מתחתיו.
 // הארכיון — מי שכל תקופותיו הסתיימו, מקובץ לפי מחזור, החדש ראשון. החיפוש מסנן בשתיהן, ואינו משנה סדר.
-// השורה — «רשימת עבודה», כמו המשימות בגיוס: עיגול «טופל» בראשה (לחיצה מסמנת בלי לפתוח) · שם, ומתחתיו מצב החודש ·
-// פס «בפועל / צפי» של השנה עד החודש הזה · יתרת זכות. בארכיון — סמל ראשי התיבות במקום העיגול, בלי מצב ובלי פס.
+// אריח לכל תלמיד, כמו הכרטיסים בגיוס — אחד בשורה בטלפון, שניים מ-640px ושלושה מ-900px: עיגול «טופל» בראשו (לחיצה מסמנת בלי לפתוח) ·
+// שם, ומתחתיו מצב החודש · יתרת זכות · פס «בפועל / צפי» של השנה עד החודש הזה, והסכומים. בארכיון — ראשי התיבות במקום העיגול, והשיעור.
 // המחזור והתקופות — בכרטיס בלבד. הכרטיס נפתח בחלון משלו מעל הרשימה.
 function stuInitials(name){var p=String(name||'?').trim().split(/\s+/);return (p[0]||'?').charAt(0)+(p[1]?p[1].charAt(0):'');}
 function curMonth(){return dayNoon(dayToday()).getMonth();}
@@ -122,14 +90,16 @@ function progHTML(p){
 }
 function studentRowHTML(s,arch){
   var d=calcDistribution(s.client_id,acadYearOf(dayToday())),cr=distCredit(d),hd=!arch&&studentHandled(s);
-  var td=arch?null:stuToDate(d);
+  var td=arch?null:stuToDate(d),free=!!CLS_NO_TUITION[s.cls];
   var lead=arch?'<span class="stu-av" aria-hidden="true">'+esc(stuInitials(s.name))+'</span>'
     :'<button class="stu-check'+(hd?' is-on':'')+'" data-act="handled-toggle" data-id="'+esc(s.client_id)+'" aria-pressed="'+(hd?'true':'false')+'" aria-label="טופל החודש — '+esc(s.name)+'" title="'+(hd?'טופל החודש':'סמן שטופל החודש')+'">'+(hd?icon('check'):'')+'</button>';
-  return '<div class="stu-row'+(hd?' is-handled':'')+'">'+lead+'<button class="stu-open" data-act="student-open" data-id="'+esc(s.client_id)+'">'+
-    '<span class="stu-txt"><span class="stu-name"><span class="student-name">'+esc(s.name)+'</span>'+pendStuTag(s)+'</span>'+
-    (arch?'':stuMonthState(d)+progHTML(td))+'</span>'+
-    (cr>0?'<span class="badge blue" title="יתרת זכות — שולם מראש, אינו מקוזז מהחוב">'+stIcon(icon('repeat'))+'&#8362;'+fmt(cr)+'</span>':'')+'</button>'+
-    '</div>';
+  var meta=CLS_NAME[s.cls]||'';
+  return '<div class="stu-row'+(hd?' is-handled':'')+(free?' is-free':'')+'">'+lead+'<button class="stu-open" data-act="student-open" data-id="'+esc(s.client_id)+'">'+
+    '<span class="stu-hd"><span class="stu-txt"><span class="stu-name"><span class="student-name">'+esc(s.name)+'</span>'+pendStuTag(s)+'</span>'+
+      (arch?(meta?'<small class="stu-meta">'+esc(meta)+'</small>':''):stuMonthState(d))+'</span>'+
+    (cr>0?'<span class="badge blue" title="יתרת זכות — שולם מראש, אינו מקוזז מהחוב">'+stIcon(icon('repeat'))+'&#8362;'+fmt(cr)+'</span>':'')+'</span>'+
+    (td&&td.req>0?progHTML(td)+'<span class="stu-ft"><span>שולם &#8362;'+fmt(td.paid)+' מתוך &#8362;'+fmt(td.req)+'</span><span>'+Math.min(100,Math.round(td.paid/td.req*100))+'%</span></span>':'')+
+  '</button></div>';
 }
 
 // בכותרת הקבוצה — בפועל / צפי ואחוז, כמו בלוח הבקרה: הצפי — החודשים בתקופות מתחילת השנה ועד החודש הזה × שכר ברירת המחדל
@@ -146,7 +116,7 @@ function groupsHTML(groups,done,count,arch){
   return groups.map(function(g){
     var acc=arch?null:grpToDate(S.STUDENTS.filter(function(s){return s.cls===g.cls&&!studentArchived(s);})),rows=g.rows.map(function(s){return studentRowHTML(s,arch);}).join('');
     var sum=(acc&&acc.req>0)?'<span class="sc-grp-sum" title="שולם מתחילת השנה מתוך הנדרש עד החודש הזה">&#8362;'+fmt(acc.paid)+' / &#8362;'+fmt(acc.req)+' · '+Math.round(acc.paid/acc.req*100)+'%</span>':'';
-    return '<section class="sc-grp'+(done?' is-done':'')+(CLS_NO_TUITION[g.cls]?' sc-grp-free':'')+'">'+
+    return '<section class="sc-grp'+(done?' is-done':'')+'">'+
       '<div class="sc-grp-hd"><h3>'+esc(g.label)+'</h3>'+sum+
       (count?'<span class="sc-grp-cnt">'+g.rows.length+' '+count+'</span>':'')+'</div>'+
       '<div class="stu-list">'+rows+'</div></section>';
@@ -186,13 +156,13 @@ function clsOptions(cur){
 }
 
 // בורר המחזור — שבע שנים סביב שנת הלימודים; ערך שמור מחוץ לטווח נוסף כמות שהוא.
-function cycleOptions(cur){
+function cycleOptions(cur,short){
   var y=slSchoolYear()||cur,ys=[];
   for(var i=-4;i<=3;i++){if(y)ys.push(y+i);}
   if(cur&&ys.indexOf(cur)<0)ys.push(cur);
   ys.sort(function(a,b){return b-a;});
   return (cur?'':'<option value="">-- בחר --</option>')+ys.map(function(n){
-    return '<option value="'+n+'"'+(n===cur?' selected':'')+'>'+esc(cycleLabel(n))+'</option>';}).join('');
+    var l=cycleLabel(n);return '<option value="'+n+'"'+(n===cur?' selected':'')+'>'+esc(short?l.replace(/^מחזור /,''):l)+'</option>';}).join('');
 }
 
 function openAddStudent(){
@@ -224,6 +194,7 @@ function deleteStudent(){var s=scStudent();
   if(!slLocalWrite('sl_students',row,row.updated_at)){toast(MSG_DEL_NOT_SAVED,5000, 'bad');return;}
   pcCascadeDelete('sl_students',row);
   S.SC_STUDENT_ID=null;
+  closeModal();
   shell.refreshUI();
   toast(navigator.onLine?MSG_STUDENT_DELETED:MSG_SAVED_LOCAL,4000, 'good');
   schedulePush();
@@ -308,19 +279,31 @@ function studentBack(){S.SC_STUDENT_ID=null;renderStudentPanel();}
 // ── כרטיס התלמיד ──
 function renderStudentCard(){
   var s=S.STUDENTS.find(function(x){return idEq(x.client_id, S.SC_STUDENT_ID);});if(!s)return;
-  var cs=s.card_settings||{};
   var meta=[];if(CLS_NAME[s.cls])meta.push(CLS_NAME[s.cls]);var cyl=cycleLabel(slCycleOf(s));if(cyl)meta.push(cyl);meta.push(studentInMonth(s)?'פעיל':'לא פעיל');var er=enrollText(s);if(er)meta.push(er);
   document.getElementById('sc-meta').textContent=meta.join(' • ');
-  document.getElementById('sc-edit-name').value=s.name;amtSet(document.getElementById('sc-edit-tuition'),cs.monthly_tuition||'');
-  document.getElementById('sc-edit-cls').innerHTML=clsOptions(s.cls);
-  document.getElementById('sc-edit-cycle').innerHTML=cycleOptions(slCycleOf(s));
-  document.getElementById('sc-cycle-row').classList.toggle('hidden',!!CLS_NO_CYCLE[s.cls]);
-  // «השלמת חוב בוגרים» — בלי שכר, שיעור, חוב ותקופות: השם בלבד.
-  // Escape בשדה מחזיר לערך השמור — defaultValue, ולא לערך שבסימון.
-  ['sc-edit-name','sc-edit-tuition'].forEach(function(id){var e=document.getElementById(id);e.defaultValue=e.value;});
-  document.querySelectorAll('#acc-sc-settings .sc-tu').forEach(function(r){r.classList.toggle('hidden',!!CLS_NO_TUITION[s.cls]);});
-  document.getElementById('sc-tperiods').innerHTML=tpEditorHTML(slTuitionPeriods(s));
-  document.getElementById('sc-periods').innerHTML=PER.editorHTML(slPeriods(s));renderScAnnual();
+  renderScAnnual();
+}
+
+// ── עריכת פרטי התלמיד — חלון מעל הכרטיס, כמו עריכת הכרטיס בגיוס: שמירה בכפתור, והמחיקה מתוכו ──
+// שם · שיעור · מחזור · שכ״ל חודשי בשורה אחת; מתחתם תקופות הפעילות, ומתחתן שכר לתקופה — במראה משלו.
+// «השלמת חוב בוגרים» — השם בלבד; השלוחים — בלי מחזור.
+function openStudentEdit(){
+  var s=scStudent();if(!s)return;
+  var cs=s.card_settings||{},free=!!CLS_NO_TUITION[s.cls];
+  var body='<div class="se-row">'+
+      '<label class="frm-row se-name"><span class="frm-lbl">שם</span><input id="sc-edit-name" type="text" value="'+esc(s.name)+'"></label>'+
+      (free?'':'<label class="frm-row"><span class="frm-lbl">שיעור</span><select id="sc-edit-cls" data-chg="sc-cls">'+clsOptions(s.cls)+'</select></label>'+
+      '<label class="frm-row'+(CLS_NO_CYCLE[s.cls]?' hidden':'')+'" id="sc-cycle-row"><span class="frm-lbl">מחזור</span><select id="sc-edit-cycle">'+cycleOptions(slCycleOf(s),true)+'</select></label>'+
+      '<label class="frm-row"><span class="frm-lbl">שכ״ל חודשי</span><input id="sc-edit-tuition" type="text" inputmode="decimal" data-amt placeholder="ברירת מחדל"></label>')+
+    '</div>'+
+    (free?'':'<div class="frm-row"><span class="frm-lbl">תקופות פעילות</span><div id="sc-periods">'+PER.editorHTML(slPeriods(s))+'</div></div>'+
+    '<div class="tp-box"><div class="tp-box-t">'+icon('cash')+'<span><b>שכר לתקופה</b> — חל רק בחודשים שבתקופה, ושאר החודשים לפי השכר הנקוב</span></div>'+
+      '<div id="sc-tperiods">'+tpEditorHTML(slTuitionPeriods(s))+'</div></div>');
+  openModal('עריכת פרטי התלמיד',body,
+    '<button class="btn out" data-act="modal-close">ביטול</button>'+
+    '<button class="btn danger" data-act="student-del">'+icon('del')+'מחיקה</button>'+
+    '<button class="btn" data-act="student-settings-save" data-ksave>'+icon('save')+'שמירה</button>');
+  var t=document.getElementById('sc-edit-tuition');if(t)amtSet(t,cs.monthly_tuition||'');
 }
 
 // ── שכר לתקופה ──
@@ -334,9 +317,9 @@ function tpOptions(cur,open){
 }
 function tpRowHTML(p){
   return '<div class="per-row tp-row" data-tp-row>'+
+    '<label class="per-lbl">סכום<input aria-label="סכום חודשי" data-f="amount" data-amt type="text" inputmode="decimal" value="'+(p.amount==null?'':esc(String(p.amount)))+'" data-kent></label>'+
     '<label class="per-lbl">מ<select aria-label="חודש תחילה" data-f="start">'+tpOptions(p.start,false)+'</select></label>'+
     '<label class="per-lbl">עד<select aria-label="חודש סוף" data-f="end">'+tpOptions(p.end||'',true)+'</select></label>'+
-    '<label class="per-lbl">סכום<input aria-label="סכום חודשי" data-f="amount" data-amt type="text" inputmode="decimal" value="'+(p.amount==null?'':esc(String(p.amount)))+'" data-kent></label>'+
     '<button type="button" data-act="tp-remove" class="per-del" aria-label="הסרת השכר לתקופה">'+icon('close')+'</button>'+
   '</div>';
 }
@@ -437,16 +420,16 @@ function scClsChanged(){
   var cls=document.getElementById('sc-edit-cls').value;
   document.getElementById('sc-cycle-row').classList.toggle('hidden',!!CLS_NO_CYCLE[cls]);
   var c=slCycleFor(cls);if(!c)return;
-  document.getElementById('sc-edit-cycle').innerHTML=cycleOptions(c);
+  document.getElementById('sc-edit-cycle').innerHTML=cycleOptions(c,true);
 }
 
-// הגדרות התלמיד — נתון קיים, נשמר מיד: ביציאה מהשדה, בבחירה ובהסרת תקופה. קלט שאינו תקין — הודעה, ושום דבר אינו נשמר עד שמתקנים.
+// פרטי התלמיד — נשמרים בכפתור שבחלון העריכה; קלט שאינו תקין — הודעה, והחלון נשאר פתוח.
 function saveStudentSettings(){
   var s=S.STUDENTS.find(function(x){return idEq(x.client_id, S.SC_STUDENT_ID);});if(!s){toast(MSG_STUDENT_MISSING2, null, 'warn');return;}
   var name=document.getElementById('sc-edit-name').value.trim();
   if(!name){toast(MSG_NAME_REQUIRED, null, 'bad');return;}
   if(CLS_NO_TUITION[s.cls]){
-    if(name===s.name)return;
+    if(name===s.name)return true;
     if(!slLocalWrite('sl_students',Object.assign({},s,{name:name}))){toast(MSG_SETTINGS_NOT_SAVED,5000, 'bad');return;}
     return true;
   }
@@ -459,16 +442,17 @@ function saveStudentSettings(){
   if(tuition)cs.monthly_tuition=tuitionVal;else delete cs.monthly_tuition;
   // השדה הישן «חוב משנים קודמות» ירד — החוב נרשם כתנועה בסעיף המערכת DEBT_METHOD.
   delete cs.prev_debt;delete cs.prev_debt_note;
-  var tp=tpRead(document.getElementById('acc-sc-settings'));if(tp.err){toast(tp.err, null, 'bad');return;}
+  var box=document.getElementById('modal');
+  var tp=tpRead(box);if(tp.err){toast(tp.err, null, 'bad');return;}
   if(tp.ps.length)cs.tuition_periods=tp.ps;else delete cs.tuition_periods;
-  var per=PER.read(document.getElementById('acc-sc-settings'));if(per.err){toast(per.err, null, 'bad');return;}
+  var per=PER.read(box);if(per.err){toast(per.err, null, 'bad');return;}
   var row=Object.assign({},s,{name:name,card_settings:cs,cls:cls,cycle:cycle,periods:per.ps});
-  if(JSON.stringify([row.name,row.card_settings,row.cls,row.cycle,row.periods])===JSON.stringify([s.name,s.card_settings||{},s.cls,s.cycle==null?null:s.cycle,slPeriods(s)]))return;
+  if(JSON.stringify([row.name,row.card_settings,row.cls,row.cycle,row.periods])===JSON.stringify([s.name,s.card_settings||{},s.cls,s.cycle==null?null:s.cycle,slPeriods(s)]))return true;
   if(!slLocalWrite('sl_students',row)){toast(MSG_SETTINGS_NOT_SAVED,5000, 'bad');return;}
   return true;
 }
 
-export { scShare, deleteStudent, tpAddRow, tpRemoveRow, doYearTransition, openAddStudent, openStudentsManage, openYearTransition,
+export { openStudentEdit, scShare, deleteStudent, tpAddRow, tpRemoveRow, doYearTransition, openAddStudent, openStudentsManage, openYearTransition,
          renderScAnnual, renderStudentPanel,
          saveNewStudent, saveStudentSettings, scClsChanged, screenStudentHTML, studentArchiveToggle,
          studentBack, studentOpen, studentSearch };
