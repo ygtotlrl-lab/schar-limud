@@ -459,6 +459,9 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
   .tab-btn .ti{width:auto;height:auto;background:none!important}
   .tab-btn.active{background:var(--brand-soft)}
   #view{max-width:var(--col);margin:0 auto}
+  /* לוח הבקרה — על כל רוחב הדף; שאר הלשוניות — בעמודה שבמרכז, כמו בהנהלה */
+  #view:has(#panel-dash.active){max-width:none}
+  #panel-dash{padding-inline:var(--sp-7)}
   .panel{padding-bottom:var(--sp-7)}
 }
 @media (min-width:640px){
