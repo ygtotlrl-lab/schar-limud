@@ -12,7 +12,7 @@ import { icon } from '../icons.js';
 import { snapShare } from '../../core/snap.js';
 import { stIcon } from '../../core/icons.js';
 import { bar } from '../../core/chart.js';
-import { acadMonthKey, acadYearHeb, acadYearOf, calcDistribution, isCreditTxn, isDebtTxn, slDefaultTuition, cycleLabel, distCredit, enrollText, fmt,
+import { acadMonthKey, acadYearHeb, acadYearOf, calcDistribution, isCreditTxn, isDebtTxn, slDefaultTuition, cycleLabel, distCredit, fmt,
          monthKeyLabel, monthKeyOf, monthLabel, pcCascadeDelete, pendStuTag, pendingCid,
          PER, periodText, periodsProblem, releaseCid, slArchiveGroups, slCycleFor,
          slCycleOf, slLocalWrite, slPeriods, slSchoolYear, slYearApply, slYearPlan,
@@ -39,7 +39,7 @@ function screenStudentHTML() {
     <div class="card sc-card cw-card" id="sc-card">
       <div class="sc-hdr cw-band">
         <div class="sc-head">
-          <div class="sc-meta" id="sc-meta"></div>
+          <h2 class="sc-meta" id="sc-meta"></h2>
           <button class="sc-close" data-act="sc-edit" aria-label="עריכת פרטי התלמיד" title="עריכה">${icon('edit')}</button>
           <button class="sc-close" data-act="sc-share" aria-label="שיתוף הכרטיס כתמונה" title="שיתוף">${icon('share')}</button>
           <button class="sc-close" data-act="sc-back" aria-label="סגירת הכרטיס" title="סגירה">${icon('close')}</button>
@@ -279,8 +279,8 @@ function studentBack(){S.SC_STUDENT_ID=null;renderStudentPanel();}
 // ── כרטיס התלמיד ──
 function renderStudentCard(){
   var s=S.STUDENTS.find(function(x){return idEq(x.client_id, S.SC_STUDENT_ID);});if(!s)return;
-  var meta=[];if(CLS_NAME[s.cls])meta.push(CLS_NAME[s.cls]);var cyl=cycleLabel(slCycleOf(s));if(cyl)meta.push(cyl);meta.push(studentInMonth(s)?'פעיל':'לא פעיל');var er=enrollText(s);if(er)meta.push(er);
-  document.getElementById('sc-meta').textContent=meta.join(' • ');
+  // בפס — השם בלבד; השיעור, המחזור והתקופות — בעריכת פרטי התלמיד.
+  document.getElementById('sc-meta').textContent=s.name;
   renderScAnnual();
 }
 
