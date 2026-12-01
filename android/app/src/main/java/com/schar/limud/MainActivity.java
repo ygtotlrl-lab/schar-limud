@@ -54,7 +54,7 @@ public class MainActivity extends ShellActivity {
     protected String offlineLine() { return "שכר לימוד לא הצליח להתחבר."; }
 
     @Override
-    protected String accentColor() { return "#c9a84c"; }
+    protected String accentColor() { return "#1f5242"; }
 
     // ── התראות (FCM) ──
     // הדף שואל את המעטפת על האסימון (op: token), ובלחיצה על «הפעלה» — גם על ההרשאה (op: enable, אנדרואיד 13+);
