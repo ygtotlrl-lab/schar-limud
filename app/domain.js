@@ -349,7 +349,7 @@ function slTuitionPeriods(s){
   }).filter(function(p){return p.start&&isFinite(p.amount)&&p.amount>=0;}).sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0;});
 }
 // השכר של התלמיד בחודש (k — «שנה-חודש»; בלי חודש — הנוכחי): שכר לתקופה שחלה בו, אחרת האישי, ובלעדיו ברירת המחדל של השיעור.
-// החיוב בכרטיס, «לפי החובה» בלוח הבקרה והסכום בטופס התשלום.
+// החיוב בכרטיס, «מול השכר שנקבע» בלוח הבקרה והסכום בטופס התשלום.
 function studentTuition(s,k){
   var cs=(s&&s.card_settings)||{};
   if(CLS_NO_TUITION[s&&s.cls])return 0;

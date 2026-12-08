@@ -14,8 +14,8 @@ import { acadMonthKey, acadYearHeb, acadYearOf, countInMonth, fmt, isCreditTxn, 
 // הצורה המקוצרת נגזרת מהרשימה שבליבה — שם של עד ארבע אותיות נשאר, וארוך ממנו — שלוש וגרש.
 var MONTH_HE_SHORT=DAY_MONTHS.map(function(n){return n.length<=4?n:n.slice(0,3)+'׳';});
 
-// כרטיס לכל בסיס — לפי התלמידים · לפי החובה: הכותרת וכפתור המידע שלה, ושלוש טבעות זו לצד זו (חודש נוכחי · סליקה בפועל · תחזית שנתית).
-var KPI_RINGS=[['חודש נוכחי',0],['סליקה בפועל',1],['תחזית שנתית',2]];
+// כרטיס לכל בסיס — מול שכר מלא · מול השכר שנקבע: הכותרת וכפתור המידע שלה, ושלוש טבעות זו לצד זו (עד החודש · סליקה בפועל · מתוך השנה כולה).
+var KPI_RINGS=[['עד החודש',0],['סליקה בפועל',1],['מתוך השנה כולה',2]];
 function kpiCardHTML(k,ids){var x=KPI_INFO[k];
   return '<div class="kpi-card"><div class="kpi-card-h"><span>'+esc(x.t)+'</span><button type="button" class="kpi-info" data-act="kpi-info" data-k="'+k+'" aria-label="מה מחושב כאן — '+esc(x.t)+'">'+icon('info')+'</button></div>'+
     '<div class="kpi-trio">'+KPI_RINGS.map(function(r){var id=ids[r[1]];return '<div class="kpi-mini"><div class="ring" id="dk-ring'+id+'"><b id="dk-pct'+id+'">—</b></div><span class="kpi-l">'+r[0]+'</span></div>';}).join('')+'</div></div>';}
@@ -224,7 +224,7 @@ function renderDash(){
   var tf='<tr class="top"><td class="stu">סה"כ נגבה</td>';
   YEAR_MONTHS.forEach(function(m){tf+='<td class="num">'+(colT[m]?fmt(colT[m]):'—')+'</td>';});
   tf+='<td class="num tot">'+fmt(grand)+'</td></tr>';
-  tf+='<tr class="sub"><td class="stu" title="השכר שבכרטיס של כל תלמיד פעיל בחודש — לפי החובה">יעד</td>';
+  tf+='<tr class="sub"><td class="stu" title="השכר שבכרטיס של כל תלמיד פעיל בחודש — השכר שנקבע">יעד</td>';
   YEAR_MONTHS.forEach(function(m){tf+='<td class="num">'+(tgt[m]?fmt(tgt[m]):'—')+'</td>';});
   tf+='<td class="num tot">'+fmt(grandTgt)+'</td></tr>';
   tf+='<tr class="sub"><td class="stu">אחוז גבייה</td>';
@@ -252,12 +252,12 @@ function renderDash(){
   document.getElementById('dk-tgt').textContent=yearTgt?'₪'+fmt(yearTgt):'—';
   // שלושה זוגות, באותו חישוב: החובה — מתחילת השנה ועד סוף הטווח, ועוד החוב שעבר משנה קודמת; והתשלומים שתאריכם עד סוף הטווח, כולל זיכוי מיתרה.
   // «עד החודש» — שני הטווחים עד סוף החודש הנוכחי; «כולל מראש» — החובה עד החודש, והתשלומים — כל מה שנרשם לשנה; «עד סוף השנה» — השנה כולה.
-  // השכר: «לפי התלמידים» — שכר ברירת המחדל של השיעור; «לפי החובה» — השכר שבכרטיס (studentTuition).
+  // השכר: «מול שכר מלא» — שכר ברירת המחדל של השיעור; «מול השכר שנקבע» — השכר שבכרטיס (studentTuition).
   var nowK=dayToday().slice(0,7),endK=acadMonthKey(S.DASH_YEAR,YEAR_MONTHS[YEAR_MONTHS.length-1]);
   function paidTo(s,lim){var p=0;S.TRANSACTIONS.forEach(function(t){if(t.student_client_id===s.client_id&&t.txn_date&&!isDebtTxn(t)&&acadYearOf(t.txn_date)===S.DASH_YEAR&&monthKeyOf(t.txn_date)<=lim)p+=parseFloat(t.amount)||0;});return p;}
   // dl — עד איזה חודש החובה, pl — עד איזה חודש התשלומים.
   // כל תשלום נספר במלואו — גם עודף מעבר לשנה כולה, כמו תרומה (ההעברה ליתרת זכות בשנה הבאה — ידנית), ועודף של תלמיד אחד מכסה על חוב של אחר.
-  // ב«חודש נוכחי» — לכל תלמיד עד גובה החובה שעד החודש, ועודף מעבר לשנה כולה — בחלקי החודשים שחלפו (עודף/12 לכל חודש).
+  // ב«עד החודש» — לכל תלמיד עד גובה החובה שעד החודש, ועודף מעבר לשנה כולה — בחלקי החודשים שחלפו (עודף/12 לכל חודש).
   // כך באוגוסט — כשאין עוד חודשים הבאים — שלושת הזוגות מגיעים לאותה תוצאה.
   function owed(s,rate,lim){var d=prevDebt(s);YEAR_MONTHS.forEach(function(m){var k=acadMonthKey(S.DASH_YEAR,m);if(k<=lim&&studentInMonth(s,S.DASH_YEAR,m))d+=rate(s,k);});return d;}
   // החודשים שחלפו בשנת הלימודים, כולל הנוכחי (באוגוסט — 12; בשנה שהסתיימה — 12).
@@ -269,15 +269,15 @@ function renderDash(){
       if(!slHasTuition(s)){cov+=p;return;}
       var d=owed(s,rate,dl);due+=d;
       if(ahead){cov+=p;return;}
-      // חודש נוכחי — מה ששולם עד היום, עד גובה החובה שעד היום; ועודף מעבר לשנה כולה — מתחלק ל-12, ונספרים החלקים של החודשים שחלפו.
+      // עד החודש — מה ששולם עד היום, עד גובה החובה שעד היום; ועודף מעבר לשנה כולה — מתחלק ל-12, ונספרים החלקים של החודשים שחלפו.
       var yr=owed(s,rate,endK);
       cov+=Math.min(p,d)+Math.max(0,p-yr)*elapsed/12;
     });
     return {due:due,cov:Math.round(cov*100)/100};
   }
   var byDef=function(s){return slDefaultTuition(s);},byCard=function(s,k){return studentTuition(s,k);};
-  [['2',byDef,nowK,nowK,'חודש נוכחי'],['3',byCard,nowK,nowK,'חודש נוכחי'],['6',byDef,nowK,endK,'סליקה בפועל'],['7',byCard,nowK,endK,'סליקה בפועל'],
-   ['4',byDef,endK,endK,'תחזית שנתית'],['5',byCard,endK,endK,'תחזית שנתית']].forEach(function(r){
+  [['2',byDef,nowK,nowK,'עד החודש'],['3',byCard,nowK,nowK,'עד החודש'],['6',byDef,nowK,endK,'סליקה בפועל'],['7',byCard,nowK,endK,'סליקה בפועל'],
+   ['4',byDef,endK,endK,'מתוך השנה כולה'],['5',byCard,endK,endK,'מתוך השנה כולה']].forEach(function(r){
     var c=cover(r[1],r[2],r[3],r[2]!==r[3]||r[2]===endK),stu=r[1]===byDef;r=[r[0],r[1],r[3],r[4]];
     paintRing('dk-ring'+r[0],'dk-pct'+r[0],pctNum(c.cov,c.due),c.due?(stu?'נגבה':'שולם')+' ‎'+fmt(c.cov)+'‎ מתוך ‎'+fmt(c.due)+'‎ '+r[3]+(stu?', לפי שכר ברירת המחדל':', לפי השכר שבכרטיס'):'אין עדיין חודשים שחלפו','אחוז הגבייה '+r[3]);
   });
