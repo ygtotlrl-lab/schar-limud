@@ -539,11 +539,6 @@ function calcDistribution(sid,year){
 }
 
 // זיכוי מיתרה מסומן אחרת מתקבול — כדי שלא ייקרא ככסף שהתקבל בסריקה מהירה.
-function txnAmountHTML(t){
-  if(isCreditTxn(t))return'<span class="amt-credit" title="'+CREDIT_METHOD+' — אינו כסף שהתקבל">'+stIcon(icon('repeat'))+'&#8362;'+fmt(t.amount)+'</span>';
-  if(isDebtTxn(t))return'<span class="amt-debt" title="'+DEBT_METHOD+' — מוסיפה לחובה ואינה כסף שהתקבל">'+stIcon(icon('repeatBack'))+'&#8362;'+fmt(t.amount)+'</span>';
-  return'<span class="txn-amt">&#8362;'+fmt(t.amount)+'</span>';
-}
 
 export { _slPushOf, acadMonthKey, acadYearHeb,
          acadYearOf, calcDistribution, countInMonth, slDefaultTuition, slHasTuition, distCredit,
@@ -553,4 +548,4 @@ export { _slPushOf, acadMonthKey, acadYearHeb,
          slLocalWrite, periodText, periodsProblem, slPeriods, slStudentGroups, cycleLabel, slArchiveGroups, slCycleFor, slCycleOf, slSchoolYear, slYearApply, slYearPlan,
          studentArchived,
          studentTuition, slTuitionPeriods, monthKeyAdd, slSanitizeRows, slSendRows, slSortTxns, slSortYears,
-         studentCredit, studentHandled, studentInMonth, syncAll, txnAmountHTML };
+         studentCredit, studentHandled, studentInMonth, syncAll };

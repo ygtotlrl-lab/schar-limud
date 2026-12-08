@@ -11,7 +11,7 @@ import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
 import { acadYearOf, hasCreditItem, hasDebtItem, isCreditTxn, isCreditValue, isDebtTxn, isDebtValue, pendTxnTag, pendingCid, releaseCid,
-         slLocalWrite, slLookups, slSortTxns, studentInMonth, studentTuition, txnAmountHTML } from '../domain.js';
+         slLocalWrite, slLookups, slSortTxns, studentInMonth, studentTuition } from '../domain.js';
 
 function screenTxnHTML() {
   return `
@@ -141,9 +141,8 @@ function txnListHTML(txns,withName){
   return receiptHTML(txns.map(function(t){
     var cr=isCreditTxn(t),db=isDebtTxn(t),meth=cr?CREDIT_METHOD:db?DEBT_METHOD:(t.payment_method||'');
     var st=withName?S.STUDENTS.find(function(s){return idEq(s.client_id,t.student_client_id);}):null;
-    var who=withName?'<b><span class="student-name">'+esc(st?st.name:'#'+t.student_client_id)+'</span>'+pendTxnTag(t)+'</b>'+(t.note?'<small>'+esc(t.note)+'</small>':'')
-                    :'<small>'+(t.note?esc(t.note):'')+'</small>'+pendTxnTag(t);
-    return {day:txnDay(t.txn_date),amt:txnAmountHTML(t),who:who,method:methodShort(meth),ico:icon(methodIco(meth)),dashed:cr||db,cls:cr?'credit':db?'debt':'',
+    var who=withName?'<span class="student-name">'+esc(st?st.name:'#'+t.student_client_id)+'</span>'+pendTxnTag(t):'';
+    return {date:t.txn_date,dateText:txnDay(t.txn_date),n:t.amount,who:who,sub:(t.note?esc(t.note):'')+(withName?'':pendTxnTag(t)),method:methodShort(meth),ico:icon(methodIco(meth)),dashed:cr||db,cls:cr?'credit':db?'debt':'',
       tail:'<button class="txn-x" data-act="txn-edit" data-id="'+esc(t.client_id)+'" aria-label="עריכת התשלום" title="עריכת התשלום">'+icon('edit')+'</button>'};
   }));
 }

@@ -242,8 +242,6 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .amt-warn{color:var(--warn);font-weight:700}
 .amt-bad{color:var(--bad);font-weight:700}
 /* יתרת זכות וזיכוי בכחול — הם אינם חוב שלילי ואינם תקבול, ולכן לא נצבעים כמותם. */
-.amt-credit{color:var(--credit);font-weight:700}
-.amt-debt{color:var(--bad);font-weight:700}
 .badge.blue{background:var(--creditl);color:var(--credit)}
 .pill.credit{background:var(--creditl);color:var(--credit);border-color:var(--credit)}
 .pill.debt{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
@@ -306,15 +304,12 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .dash-chart .brow.st-1 .btrack:not(.tgt) i{background:var(--bad)}.dash-chart .brow.st-2 .btrack:not(.tgt) i{background:var(--gold)}.dash-chart .brow.st-3 .btrack:not(.tgt) i{background:var(--credit)}.dash-chart .brow.st-4 .btrack:not(.tgt) i{background:var(--ok)}
 /* ── תנועות ── */
 .txn-amt{font-weight:700;color:var(--ok)}
-/* «קבלה» — היומן ותשלומי הכרטיס, כמו תשלומי החודש בגיוס: קבוצה לכל יום, הסכום בראש ובירוק, האמצעי באייקון בקצה. */
+/* «קבלה» — היומן ותשלומי הכרטיס, כמו בפלט הבנק (receiptHTML של הליבה); זיכוי מיתרה — מקווקו בכחול והסכום בכחול, וחוב שעבר — באדום. */
 .txn-log{padding-inline:var(--sp-6)}
-.rc-who b .student-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* האמצעי — עמודה ברוחב קבוע: האייקונים בקו אחד בקצה, והשם לימינם, עד שתי שורות */
-/* עמודת האמצעי — רוחב קבוע, האייקון ומתחתיו השם, ממורכזים — כל השורות באותו קו */
 .rc.credit{--rc-dash:var(--credit)}
-.rc.credit .rc-end .ico{color:var(--credit)}
+.rc.credit .rc-amt,.rc.credit .rc-who small .ico{color:var(--credit)}
 .rc.debt{--rc-dash:var(--bad)}
-.rc.debt .rc-end .ico{color:var(--bad)}
+.rc.debt .rc-amt,.rc.debt .rc-who small .ico{color:var(--bad)}
 .txn-x{background:none;border:none;color:var(--brand-ink);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .txn-x .ico{width:18px;height:18px}
 .txn-x:focus-visible{outline:2px solid var(--brand-fill);outline-offset:1px}
