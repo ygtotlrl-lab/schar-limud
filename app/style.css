@@ -310,6 +310,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .rc.credit .rc-amt,.rc.credit .rc-who small .ico{color:var(--credit)}
 .rc.debt{--rc-dash:var(--bad)}
 .rc.debt .rc-amt,.rc.debt .rc-who small .ico{color:var(--bad)}
+.rc-who .student-name{font:inherit}
 .txn-x{background:none;border:none;color:var(--brand-ink);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .txn-x .ico{width:18px;height:18px}
 .txn-x:focus-visible{outline:2px solid var(--brand-fill);outline-offset:1px}
