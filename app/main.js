@@ -4,7 +4,7 @@ import { eraKeys, pendCount, runSave, sbWatch,
          schedulePush } from '../core/sync.js';
 import { lsOpen } from '../core/storage.js';
 import { MIRROR, mirrorKey, mirrorTables } from '../core/mirror.js';
-import { logAwait } from '../core/backup.js';
+import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comboMore, comboPick, dragCancel, dragDown, dragMove, dragUp,
@@ -28,7 +28,7 @@ import { deleteTxn, openTxnEdit, renderTxnLog, saveTxn, saveTxnEdit, screenTxnHT
 // ── החיווט ──
 // החיווט נמסר בשומרי קריאה — ה-CFG מוגדרים בהמשך, והשומר קורא אותם בזמן הקריאה ולא בזמן המסירה.
 appConfigure({
-  get BK_CFG() { return BK_CFG; },
+  get LOG_CFG() { return LOG_CFG; },
   get DEV_CFG() { return DEV_CFG; },
   get DOM_ACTIONS() { return DOM_ACTIONS; },
   get GAUTH_CFG() { return GAUTH_CFG; },
@@ -85,27 +85,17 @@ var LS_CFG = {
   // מפתח שאינו במרשם נמחק בעלייה.
   keys: function () {
     return [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, PEND_CFG.key,
-            BK_CFG.flagKey, BK_CFG.logQueueKey]
+            LOG_CFG.logQueueKey]
       .concat(eraKeys(), mirrorTables().map(mirrorKey));
   }
 };
 
-var BK_CFG = {
+var LOG_CFG = {
   client: function () { return S.SB; },
-  flagKey: 'sl_last_backup',
   logQueueKey: 'sl_log_queue',
-  prefix: '',
   device: function () { try { return getDeviceId(); } catch (e) { return null; } },
   // אין כניסה ולכן אין שם משתמש — המכשיר הוא הזהות היחידה, ושדה מומצא היה עדות שאיש לא מסר.
-  user: function () { return null; },
-  // סוד שנכתב לגיבוי שורד בו גם אחרי שנמחק מהמקור — ולכן רשימת הסודות של הגיבוי היא רשימת המראה
-  secrets: function () { return SL_NEVER_MIRROR_SETTINGS; },
-  // שליפה בעמודים חייבת סדר יציב — בלי ORDER BY פוסטגרס אינו מבטיח אותו
-  // אין כאן id: order על עמודה שאינה בסכימה מחזיר 42703, שנקרא «סכימה מיושנת» ומציג באנר עדכון
-  // המקורות — הטבלאות שהאפליקציה דוחפת (PUSH_TABLES), ולא רשימה שמוקלדת שנית: טבלה שנוספה לסנכרון נכנסת לגיבוי מעצמה.
-  sources: function () {
-    return PUSH_TABLES.map(function (t) { return { name: t, order: t === KV_TABLE ? 'key' : 'client_id', ts: 'updated_at' }; });
-  }
+  user: function () { return null; }
 };
 
 var PEND_CFG = {
