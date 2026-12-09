@@ -222,7 +222,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .badge.green{background:var(--ok-soft);color:var(--ok)}
 .badge.gray{background:var(--bg);color:var(--text-3);border:1px solid var(--border)}
 .veil{align-items:center;padding:var(--sp-6)}
-.sheet{background:var(--card);border-radius:var(--r-6);padding:var(--sp-7);width:100%;max-width:420px;box-shadow:0 8px 40px var(--sh-1);max-height:90vh;overflow-y:auto}
+.sheet{background:var(--card);border-radius:var(--r-6);padding:var(--sp-7);width:100%;max-width:420px;box-shadow:0 8px 40px var(--sh-1)}
 .sheet-hd{margin-bottom:var(--sp-6)}
 .sheet-hd h3{font-size:var(--fs-4);font-weight:700;color:var(--text);flex:1;margin:0}
 .sheet-hd .x{color:var(--text-3)}
