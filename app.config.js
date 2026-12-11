@@ -23,11 +23,10 @@ self.APP = Object.freeze({
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'שכר לימוד לא הצליח להתחבר.',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 43,
-    versionName: '17.2',
+    versionCode: 44,
+    versionName: '17.3',
     launcherBg: { kind: 'solid', color: '#FFFFFF' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
-    launch: {},
     // כפתור «יציאה» שהמעטפת קולטת וסוגרת בו את האפליקציה
     exit: false,
     // ההתראות — FCM במעטפת; google-services.json שב-android/app — של האפליקציה הזו בלבד
