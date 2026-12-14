@@ -154,16 +154,16 @@ grant execute on function public.sl_transactions_notify() to public, anon, authe
 
 -- revoke לפני grant — GRANT מוסיף ואינו מחליף, וטבלה חדשה ב-Supabase נולדת עם DELETE ו-TRUNCATE ל-anon.
 revoke all on table public.sl_lookups from anon, authenticated;
-grant select, insert, update on table public.sl_lookups to anon, authenticated;
+grant select, insert, update on table public.sl_lookups to authenticated;
 grant all on table public.sl_lookups to service_role;
 revoke all on table public.sl_settings from anon, authenticated;
-grant select, insert, update on table public.sl_settings to anon, authenticated;
+grant select, insert, update on table public.sl_settings to authenticated;
 grant all on table public.sl_settings to service_role;
 revoke all on table public.sl_students from anon, authenticated;
-grant select, insert, update on table public.sl_students to anon, authenticated;
+grant select, insert, update on table public.sl_students to authenticated;
 grant all on table public.sl_students to service_role;
 revoke all on table public.sl_transactions from anon, authenticated;
-grant select, insert, update on table public.sl_transactions to anon, authenticated;
+grant select, insert, update on table public.sl_transactions to authenticated;
 grant all on table public.sl_transactions to service_role;
 revoke all on table public.sl_users from anon, authenticated;
 grant select on table public.sl_users to authenticated;
