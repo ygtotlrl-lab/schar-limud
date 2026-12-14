@@ -1,10 +1,10 @@
 // app/screens/txn.js — מסך התשלומים
-import { MSG_SAVED_LOCAL, dayToday, readNum } from '../../core/util.js';
+import { MSG_DELETE, MSG_SAVED_LOCAL, dayToday, readNum } from '../../core/util.js';
 import { idEq, schedulePush, tombKill } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
 import { amtSet, ask, closeModal, comboDef, comboHTML, comboSet, comboValue, esc, methodGridHTML, methodIcon, methodPick, openModal, receiptHTML, toast } from '../../core/ui.js';
-import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, LK_METHOD, MSG_CONFIRM, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY,
-         MSG_DEL_TXN_TITLE, MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
+import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, LK_METHOD, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY,
+         MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
          MSG_PAY_SAVE_FAIL, MSG_PICK_DATE,
          MSG_PICK_STUDENT_PLAIN, TXN_FILTER_ALL, TTL_TXN_EDIT } from '../constants.js';
 import { S, shell } from '../state.js';
@@ -190,7 +190,7 @@ function saveTxnEdit(key){
   schedulePush();
 }
 
-function deleteTxn(key){ask(MSG_DEL_TXN_TITLE,MSG_DEL_TXN_BODY,MSG_CONFIRM, null, null, true).then(function(yes){
+function deleteTxn(key){ask(MSG_DELETE,MSG_DEL_TXN_BODY,MSG_DELETE, null, null, true).then(function(yes){
   if(!yes)return;
   var t=(MIRROR.sl_transactions||[]).filter(function(x){return idEq(x.client_id,key);})[0];
   if(!t){toast(MSG_PAY_MISSING, null, 'warn');return;}

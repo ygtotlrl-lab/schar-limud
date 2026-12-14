@@ -3,7 +3,7 @@ import { MSG_SAVED_LOCAL, uniqHas } from '../../core/util.js';
 import { idEq, newClientId, schedulePush, tombKill } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
 import { amtSet, ask, dragDef, esc, lookupDragApply, openModal, toast } from '../../core/ui.js';
-import { CLS_NAME, CLS_TUITION_KEY, CREDIT_METHOD, DEBT_METHOD, MSG_DEBT_ITEM_LOCKED, KV_TABLE, LK_METHOD, MSG_CONFIRM, MSG_CREDIT_ITEM_LOCKED,
+import { CLS_NAME, CLS_TUITION_KEY, CREDIT_METHOD, DEBT_METHOD, MSG_DEBT_ITEM_LOCKED, KV_TABLE, LK_METHOD, MSG_CREDIT_ITEM_LOCKED,
          MSG_DELETED_OK, MSG_DEL_ITEM_BODY, MSG_DEL_ITEM_TITLE, MSG_DEL_NOT_SAVED,
          MSG_ADD_METHOD, MSG_ITEM_MISSING, MSG_ITEM_SAVE_FAIL, MSG_METHOD_LABEL, MSG_VALUE_BAD, MSG_VALUE_EXISTS, MSG_VALUE_REQUIRED,
          MSG_VALUE_SAVE_FAIL } from '../constants.js';
@@ -106,7 +106,7 @@ function deleteListItem(key){
   var it=(MIRROR.sl_lookups||[]).filter(function(x){return idEq(x.client_id,key);})[0];
   if(it&&isCreditValue(it.label)){toast('«'+CREDIT_METHOD+MSG_CREDIT_ITEM_LOCKED,4200, 'warn');return;}
   if(it&&isDebtValue(it.label)){toast('«'+DEBT_METHOD+MSG_DEBT_ITEM_LOCKED,4200, 'warn');return;}
-  ask(MSG_DEL_ITEM_TITLE,MSG_DEL_ITEM_BODY,MSG_CONFIRM, null, null, true).then(function(yes){
+  ask(MSG_DEL_ITEM_TITLE,MSG_DEL_ITEM_BODY,MSG_DEL_ITEM_TITLE, null, null, true).then(function(yes){
     if(!yes)return;
     if(!it){toast(MSG_ITEM_MISSING, null, 'warn');return;}
     var row=tombKill(Object.assign({},it));
