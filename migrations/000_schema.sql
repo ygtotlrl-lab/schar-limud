@@ -137,7 +137,7 @@ begin
   -- יתרה שעברה משנה קודמת אינה כסף שהתקבל — בלי התראה
   if coalesce(new.deleted, false) = false and m not like 'יתרת %' and m not in ('זוכה על חשבון יתרת זכות', 'חוב שעבר משנה קודמת') then
     perform net.http_post(
-      url := 'https://kxbtskqobynewvnckaaz.supabase.co/functions/v1/sh-gate',
+      url := 'https://esnnvjlhsjunfvrqgsaz.supabase.co/functions/v1/sh-gate',
       headers := jsonb_build_object('Content-Type', 'application/json'),
       body := jsonb_build_object('action', 'hook', 'app', 'schar-limud', 'kind', 'txn',
         'hook', (select value #>> '{}' from public.sh_keys where key = 'hook'),
