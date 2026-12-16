@@ -1,26 +1,36 @@
 {
   "project_info": {
-    "project_number": "1083124359240",
-    "project_id": "ygtotlrl-apps",
-    "storage_bucket": "ygtotlrl-apps.firebasestorage.app"
+    "project_number": "70417039776",
+    "project_id": "ygtotlrl-schar-limud",
+    "storage_bucket": "ygtotlrl-schar-limud.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1083124359240:android:0c88d06198f84a851fb87d",
+        "mobilesdk_app_id": "1:70417039776:android:2abacedb4b1ce49b6124c5",
         "android_client_info": {
           "package_name": "com.schar.limud"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "70417039776-dnml8frsqn7ab5llguegi492tiin6h76.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyC9RqoTsLJ3CW7a54OdQbzbiqMc5ZdzvOk"
+          "current_key": "AIzaSyDvmHN7orPolMYbyRIW2CgWB7cxty9TgFw"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "70417039776-dnml8frsqn7ab5llguegi492tiin6h76.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
