@@ -1,9 +1,9 @@
 // app/domain.js — הסנכרון, הכתיבה המקומית, החישוב והתאריכים
-import { DAY_MONTHS, MSG_LOAD_FAIL, MSG_SYNC_BACK, dayNoon, dayToday, errMsg, isNetErr,
+import { DAY_MONTHS, dayNoon, dayToday, isNetErr,
          kvParse, sortCompare } from '../core/util.js';
 import { PL_STAMP_KEY, _rowsPaged, ctxEpoch, ctxStale, idEq, mergeCore,
          newClientId, pendAll, pendClearMany, pendFailed, pendHas, pendMark, pendMarkMany,
-         pendTag, pushDirty, rtyNote, schedulePush, tombInherit } from '../core/sync.js';
+         pendTag, pullStale, pushDirty, rtyNote, schedulePush, tombInherit } from '../core/sync.js';
 import { MIRROR, mirrorSave } from '../core/mirror.js';
 import { logAction } from '../core/log.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
@@ -454,15 +454,13 @@ async function syncAll(){
       S._slLastPullOk=Date.now();
       if(!S._slPullLogged){S._slPullLogged=true;slSyncLog('pull',null,null);}
     }
-    // אזהרה פעם אחת בלבד — הסנכרון רץ כל 3 שניות.
-    if(errs.length){
-      console.error('[sync] נכשלו:',errs.join(', '));
-      if(!S._syncWarned){S._syncWarned=true;toast(MSG_LOAD_FAIL,4000, 'warn');}
-    }else if(S._syncWarned){S._syncWarned=false;toast(MSG_SYNC_BACK, null, 'good');}
+    // כשל המשיכה — בפס המצב, ולא בטוסט: מצב מתמשך ולא אירוע
+    if(errs.length) console.error('[sync] נכשלו:',errs.join(', '));
+    pullStale(errs.length>0);
   }catch(e){
     S._lastSyncOk=false;
     console.error('[sync]',e);
-    if(!S._syncWarned){S._syncWarned=true;toast(errMsg(e),4000,'bad');}
+    pullStale(true);
   }finally{S._syncBusy=false;}
 }
 
