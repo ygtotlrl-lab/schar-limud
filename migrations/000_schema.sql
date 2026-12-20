@@ -142,9 +142,9 @@ begin
       body := jsonb_build_object('action', 'hook', 'app', 'schar-limud', 'kind', 'txn',
         'hook', (select value #>> '{}' from public.sh_keys where key = 'hook'),
         'title', 'תשלום שכר לימוד נרשם',
-        'body', '₪' || to_char(coalesce(new.amount, 0), 'FM999,999,990') ||
-          coalesce(' · ' || nullif((select name from public.sl_students where client_id = new.student_client_id), ''), '') ||
-          coalesce(' · ' || nullif(m, ''), '')),
+        -- השם, הסכום (₪ אחרי הסכום) והאמצעי
+        'body', concat_ws(' · ', nullif((select name from public.sl_students where client_id = new.student_client_id), ''),
+          to_char(coalesce(new.amount, 0), 'FM999,999,990') || ' ₪', nullif(m, ''))),
       timeout_milliseconds := 20000);
   end if;
   return new;
