@@ -3,7 +3,6 @@ import { DAY_MONTHS, dayNoon, dayToday } from '../../core/util.js';
 import { esc, openModal, toast } from '../../core/ui.js';
 import { MIRROR } from '../../core/mirror.js';
 import { newClientId, schedulePush } from '../../core/sync.js';
-import { barChart } from '../../core/chart.js';
 import { CLS_NAME, DISCOUNT_GOAL, DISC_INSTEAD, DISC_NONE, DISC_TITLE, DISC_TOTAL, KPI_COLS, KPI_GEN, KPI_INFO, KPI_TODAY, KV_TABLE, SNAP_APP, SNAP_DISC_MAX, SNAP_SHARE, MSG_CHANGE_NOT_SAVED, YEAR_MONTHS } from '../constants.js';
 import { S } from '../state.js';
 import { icon } from '../icons.js';
@@ -91,10 +90,11 @@ function screenDashHTML() {
     <div class="dash-scroll">
       <table class="tbl pivot">
         <thead id="dash-thead"></thead>
-        <tbody id="dash-tbody"></tbody>
+        <tbody id="dash-tbody" hidden></tbody>
         <tfoot id="dash-tfoot"></tfoot>
       </table>
     </div>
+    <button type="button" class="dash-fold" id="dash-fold" data-act="dash-fold" aria-expanded="false" aria-controls="dash-tbody"><span>פירוט לפי תלמיד · <b id="dash-fold-n"></b></span>${icon('down')}</button>
   </div>
   <div class="card">
     <div class="card-hdr"><h3>גרף גביה חודשי</h3></div>
@@ -106,6 +106,13 @@ function screenDashHTML() {
   </div>
 </div>
 `;
+}
+
+// הטבלה סגורה בכל כניסה — שורות הסיכום בלבד, והכפתור שמתחתיה פותח וסוגר את פירוט התלמידים.
+function dashFold(){
+  var b=document.getElementById('dash-fold'),t=document.getElementById('dash-tbody'),open=t.hidden;
+  t.hidden=!open;b.setAttribute('aria-expanded',String(open));
+  if(!open)b.scrollIntoView({block:'nearest'});
 }
 
 // מעבר בין השנים — כמו כניסה: הטבעות והפסים מתמלאים מחדש.
@@ -178,6 +185,25 @@ function fmtK(v){return v>=1000?String(Math.round(v/100)/10).replace(/\.0$/,'')+
 
 function pctNum(got,target){return target>0?Math.round(got/target*100):null;}
 
+// הגרף — קו: נקודה לכל חודש בצבע שלב ההתקדמות, ומעליה האחוז והסכום; הקו המקווקו — יעד הגבייה, וחודש שעוד לא הגיע ונרשמו בו תשלומים — בקו מקווקו חיוור.
+// הקו מצויר ב-svg שנמתח לרוחב, והנקודות והכיתוב — מעליו, כך שהם באותו גודל בכל מסך.
+function lineHTML(rows){
+  var n=rows.length,top=Math.max.apply(null,rows.map(function(r){return r.on?r.p:0;}).concat(110));
+  function x(i){return Math.round((n-i-.5)/n*1000)/10;}function y(p){return Math.round((100-p/top*100)*10)/10;}
+  var pts=[];rows.forEach(function(r,i){if(r.on)pts.push([x(i),y(r.p),r]);});
+  if(!pts.length)return '<p class="empty">עדיין אין גבייה בשנה זו</p>';
+  function path(l){return l.map(function(q,i){if(!i)return 'M'+q[0]+' '+q[1];var o=l[i-1],m=(q[0]+o[0])/2;return 'C'+m+' '+o[1]+' '+m+' '+q[1]+' '+q[0]+' '+q[1];}).join('');}
+  var done=pts.filter(function(q){return !q[2].ahead;}),next=pts.slice(Math.max(0,done.length-1)),d=done.length?path(done):'';
+  return '<div class="lc" role="img" aria-label="אחוז הגבייה החודשי מול יעד הגבייה"><div class="lc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+    (done.length>1?'<path class="lc-area" d="'+d+'L'+done[done.length-1][0]+' 100L'+done[0][0]+' 100Z"/><path class="lc-line" d="'+d+'"/>':'')+
+    (next.length>1?'<path class="lc-next" d="'+path(next)+'"/>':'')+'</svg>'+
+    '<i class="lc-goal" style="top:'+y(COLLECT_GOAL)+'%"><small>יעד '+COLLECT_GOAL+'%</small></i>'+
+    // הכיתוב מעל הנקודה; ובשפל שבקו — מתחתיה, כדי שהקו לא יעבור עליו.
+    pts.map(function(q,i){var r=q[2],a=pts[i-1],b=pts[i+1],low=q[1]<75&&(!a||a[1]<q[1])&&(!b||b[1]<q[1]);return '<span class="lc-pt '+stageCls(r.p)+(r.ahead?' ahead':'')+(low?' low':'')+'" style="left:'+q[0]+'%;top:'+q[1]+'%" title="'+esc(r.txt)+'"><b>'+r.pct+'</b><small>'+r.sum+'</small></span>';}).join('')+'</div>'+
+    '<div class="lc-x">'+rows.map(function(r){return '<span'+(r.now?' class="now"':'')+'>'+r.lab+'</span>';}).join('')+'</div></div>';
+}
+function stageCls(p){return p<25?'st-1':p<50?'st-2':p<90?'st-3':'st-4';}
+
 function pctText(got,target){var p=pctNum(got,target);return p===null?'—':p+'%';}
 
 // טבעת או פס בצבע שלב ההתקדמות, כמו המד בגיוס: מתחת ל-25 אדום · מתחת ל-50 חרדל · מתחת ל-90 כחול · מ-90 — היעד הושג, ירוק
@@ -185,7 +211,7 @@ function paintRing(ringId,txtId,pn,title,aria){
   var rg=document.getElementById(ringId),txt=pn===null?'—':pn+'%',base=rg.className.split(' ')[0];
   motionSet(ringId,pn,function(v){
     document.getElementById(txtId).textContent=v===null?'—':Math.round(v)+'%';
-    rg.className=base+(v===null?'':v<25?' st-1':v<50?' st-2':v<90?' st-3':' st-4');
+    rg.className=base+(v===null?'':' '+stageCls(v));
     rg.style.setProperty('--p',v===null?0:Math.max(0,Math.min(100,v)));
   });
   rg.title=title;rg.setAttribute('aria-label',aria+' '+txt);rg.setAttribute('role','img');
@@ -225,9 +251,9 @@ function renderDash(){
         var extra=v&&!studentInMonth(s,S.DASH_YEAR,m)?' title="תנועה בחודש שמחוץ לתקופות הפעילות של התלמיד"':'';
         // חודש שעוד לא הגיע — ריק; וחודש שהגיע ולא שולם בו — מסגרת אדומה (למי שיש לו שכר).
         if(!v){var ahead=acadMonthKey(S.DASH_YEAR,m)>curK,miss=!ahead&&defT>0;
-          cellsHTML+='<td class="num mo '+(ahead?'ahead':'zero')+'">'+(ahead?'':miss?'<span class="tag miss" title="לא שולם">—</span>':'—')+'</td>';return;}
-        // סכום שמתחת לשכר ברירת המחדל של השיעור — באדום: הנחה, תשלום חלקי, או חודש שלא הושלם (גם כשהיעד לפי החובה).
-        cellsHTML+='<td class="num mo"'+extra+'><span class="tag'+(v<defT?' low':'')+'">'+fmt(v)+'</span></td>';
+          cellsHTML+='<td class="num mo '+(ahead?'ahead':'zero')+'">'+(ahead?'':miss?'<i class="miss" title="לא שולם" aria-label="לא שולם"></i>':'—')+'</td>';return;}
+        // סכום מלא — מספר נקי; וסכום שמתחת לשכר ברירת המחדל של השיעור — בתגית אדומה: הנחה, תשלום חלקי, או חודש שלא הושלם (גם כשהיעד לפי החובה).
+        cellsHTML+='<td class="num mo"'+extra+'>'+(v<defT?'<span class="low">'+fmt(v)+'</span>':fmt(v))+'</td>';
       });
       grand=Math.round((grand+tot)*100)/100;gSum=Math.round((gSum+tot)*100)/100;
       gRows+='<tr><td class="stu">'+esc(s.name)+'</td>'+cellsHTML+'<td class="num tot">'+(tot?fmt(tot):'—')+'</td></tr>';
@@ -236,6 +262,7 @@ function renderDash(){
     });
     return {rows:rows,colT:colT,grand:grand};
   }
+  document.getElementById('dash-fold-n').textContent=act.length;
   var main=body(act),colT=main.colT,grand=main.grand;
   document.getElementById('dash-tbody').innerHTML=main.rows||'<tr><td class="stu">—</td><td class="num" colspan="13">אין תלמידים פעילים</td></tr>';
 
@@ -310,19 +337,13 @@ function renderDash(){
     paintRing('dk-ring'+r[0],'dk-pct'+r[0],pctNum(c.cov,c.due),c.due?(stu?'נגבה':'שולם')+' ‎'+fmt(c.cov)+'‎ מתוך ‎'+fmt(c.due)+'‎ '+r[3]+(stu?', לפי שכר ברירת המחדל':', לפי השכר שבכרטיס'):'אין עדיין חודשים שחלפו','אחוז הגבייה '+r[3]);
   });
 
-  // הגרף — אחוז הגבייה של כל חודש, והקו המקווקו — יעד הגבייה (90%); מעל העמודה — האחוז, ומתחתיו הסכום שנגבה, מקוצר.
-  var chRows=YEAR_MONTHS.map(function(m){
-    var v=colT[m]||0,t=tgt[m]||0,p=t>0?v/t*100:0;
-    return {lab:MONTH_HE_SHORT[m],val:p,tgt:t>0?COLLECT_GOAL:0,end:pctText(v,t)+(v?'\n'+fmtK(v):''),
-            txt:MONTH_HE_SHORT[m]+': '+pctText(v,t)+' — נגבה '+fmt(v)+' מתוך יעד '+fmt(t)};
-  }),chEl=document.getElementById('dash-chart');
-  chEl.innerHTML=barChart(chRows,'אחוז הגבייה החודשי מול יעד הגבייה');
-  // כל עמודה בצבע שלב ההתקדמות, כמו הטבעות — מתחת ל-25 אדום · מתחת ל-50 חרדל · מתחת ל-90 כחול · מ-90 ירוק.
-  chEl.querySelectorAll('.brow').forEach(function(el,i){
-    var p=chRows[i]&&chRows[i].val;
-    if(p>0)el.classList.add(p<25?'st-1':p<50?'st-2':p<90?'st-3':'st-4');
-  });
+  // הגרף — אחוז הגבייה של כל חודש.
+  document.getElementById('dash-chart').innerHTML=lineHTML(YEAR_MONTHS.map(function(m){
+    var v=colT[m]||0,t=tgt[m]||0,k=acadMonthKey(S.DASH_YEAR,m);
+    return {lab:MONTH_HE_SHORT[m],p:t>0?v/t*100:0,on:t>0&&(v>0||k<=curK),ahead:k>curK,now:k===curK,pct:pctText(v,t),sum:v?fmtK(v):'',
+            txt:monthLabel(S.DASH_YEAR,m)+': '+pctText(v,t)+' — נגבה '+fmt(v)+' מתוך יעד '+fmt(t)};
+  }));
   renderDashNotes();
 }
 
-export { discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashNotesToggle, dashPrevYear, renderDash, screenDashHTML };
+export { dashFold, discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashNotesToggle, dashPrevYear, renderDash, screenDashHTML };

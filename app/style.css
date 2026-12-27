@@ -278,26 +278,30 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 
 /* ── מסכים ── */
 /* ── דשבורד ── */
-/* הלוח השנתי — «תגיות»: כל תשלום בתגית רכה, ירוק למלא ואדום לפחות מהמלא; חודש שהגיע ולא שולם בו — מסגרת אדומה ריקה, ושעוד לא הגיע — ריק.
+/* הלוח השנתי — נקי, כמו בטבלאות תשלומים: סכום מלא — מספר בדיו, והצבע לחריג בלבד: פחות מהמלא — בתגית אדומה, חודש שהגיע ולא שולם — עיגול אדום ריק, ושעוד לא הגיע — ריק.
    עמודת השם דביקה בימין (RTL) והחודשים נגללים לרוחב. */
 .dash-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tbl.pivot td,.tbl.pivot th{white-space:nowrap;padding:var(--sp-2) var(--sp-2);border-bottom:1px solid var(--border)}
+.tbl.pivot td,.tbl.pivot th{white-space:nowrap;height:42px;padding:var(--sp-1) var(--sp-2);border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+.tbl.pivot tbody td.num{font-weight:500;color:var(--text)}
+@media (hover:hover){.tbl.pivot tbody tr:not(.grp):hover td{background:var(--bg)}}
 .tbl.pivot th.stu,.tbl.pivot td.stu{position:sticky;right:0;z-index:var(--z-1);text-align:right;font-weight:600;min-width:6rem;background:var(--card)}
 .tbl.pivot thead th{background:var(--card);color:var(--text-2);padding-block:var(--sp-3)}
 /* החודש הנוכחי — מודגש, ופס קצר מתחתיו */
 .tbl.pivot thead th.now{color:var(--brand-ink);font-weight:800}
 .tbl.pivot thead th.now::after{content:"";display:block;width:26px;height:3px;border-radius:3px;background:var(--brand-fill);margin:3px auto 0}
-.tbl.pivot tbody tr.grp td{background:var(--card);color:var(--brand-ink);font-weight:800;padding-top:var(--sp-6);border-bottom:1px solid var(--brand-line)}
-.tbl.pivot tbody tr.grp td.stu{font-family:"Frank Ruhl Libre",serif;font-size:var(--fs-4)}
-.tbl.pivot tbody tr.grp td.tot{color:var(--text-2)}
-.tbl.pivot .tag{display:inline-block;min-width:46px;padding:var(--sp-1) var(--sp-2);border-radius:var(--r-3);line-height:var(--lh-3);font-weight:700;color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}
-.tbl.pivot .tag.low{color:var(--bad);background:color-mix(in srgb,var(--bad) 11%,transparent)}
-.tbl.pivot .tag.miss{color:var(--bad);background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 45%,transparent)}
+.tbl.pivot tbody tr.grp td{height:34px;background:var(--card-2);color:var(--brand-ink);font-weight:700;border-bottom:none}
+.tbl.pivot .low{display:inline-block;padding:2px var(--sp-2);border-radius:var(--r-7);line-height:var(--lh-3);font-weight:600;color:var(--bad);background:var(--bad-soft)}
+.tbl.pivot .miss{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--bad);opacity:.75;vertical-align:middle}
 .tbl.pivot td.off{color:var(--text-3);opacity:var(--op-3)}
 .tbl.pivot td.zero{color:var(--text-3);font-weight:400}
 .tbl.pivot td.tot,.tbl.pivot th.tot{font-weight:800;color:var(--brand-ink)}
-.tbl.pivot tfoot td,.tbl.pivot tfoot td.stu{background:var(--brand-soft);color:var(--brand-ink);font-weight:700;border-bottom:none}
-.tbl.pivot tfoot tr.sub td{font-weight:600;font-size:var(--fs-2)}
+.tbl.pivot tfoot td{height:38px;color:var(--text-2);font-weight:500}
+.tbl.pivot tfoot td.amt-ok{color:var(--ok);font-weight:700}.tbl.pivot tfoot td.amt-warn{color:var(--warn);font-weight:700}.tbl.pivot tfoot td.amt-bad{color:var(--bad);font-weight:700}
+.tbl.pivot tfoot tr.top td{color:var(--text);font-weight:800}
+.tbl.pivot tbody:not([hidden])+tfoot tr.top td{border-top:2px solid var(--brand-fill)}
+.dash-fold{width:100%;border:0;background:var(--card);color:var(--brand-ink);font:inherit;font-weight:700;padding:var(--sp-5);display:flex;align-items:center;justify-content:center;gap:var(--sp-2);cursor:pointer}
+.dash-fold .ico{transition:transform var(--dur-2)}
+.dash-fold[aria-expanded=true] .ico{transform:rotate(180deg)}
 .paid-cell{color:var(--ok);font-weight:700;text-align:center}
 .req-cell{text-align:center;color:var(--text-2)}
 .bal-cell{text-align:center}
@@ -306,16 +310,27 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .off-tag{display:inline-block;margin-inline-start:var(--sp-3);padding:0 var(--sp-3);border-radius:999px;background:var(--card-2);color:var(--text-3);font-size:var(--fs-1);font-weight:600;vertical-align:middle}
 .year-label{font-weight:700;color:var(--text);font-size:var(--fs-4);min-width:120px;text-align:center}
 .year-nav{align-items:center;display:flex;gap:var(--sp-4)}
-/* הגרף — אותו רכיב משותף (bar), ערוך כאן כעמודות: עמודה לכל חודש, והיעד — קו מקווקו בגובהו */
-.dash-chart .bchart{display:flex;align-items:stretch;gap:var(--sp-2);height:170px;padding-top:var(--sp-3)}
-.dash-chart .brow{flex:1;display:flex;flex-direction:column-reverse;align-items:center;gap:var(--sp-2);min-width:0;font-size:var(--fs-1)}
-.dash-chart .blab{color:var(--text-2);white-space:nowrap}
-.dash-chart .bval{color:var(--text-3);font-size:10px;white-space:pre;text-align:center;line-height:1.25}
-.dash-chart .bbars{flex:1;width:100%;position:relative;display:block}
-.dash-chart .btrack{position:absolute;inset:0;height:auto;background:none;border-radius:0;display:flex;align-items:flex-end;overflow:visible}
-.dash-chart .btrack i{width:100%;height:var(--bar-w);border-radius:var(--r-3) var(--r-3) 0 0;background:var(--brand-fill)}
-.dash-chart .btrack.tgt i{background:none;border-top:2px dashed var(--text-3);border-radius:0;opacity:1}
-.dash-chart .brow.st-1 .btrack:not(.tgt) i{background:var(--bad)}.dash-chart .brow.st-2 .btrack:not(.tgt) i{background:var(--gold)}.dash-chart .brow.st-3 .btrack:not(.tgt) i{background:var(--credit)}.dash-chart .brow.st-4 .btrack:not(.tgt) i{background:var(--ok)}
+/* הגרף — קו: הנקודות והכיתוב מעל ה-svg, כך שהם באותו גודל בכל מסך */
+.lc-plot{position:relative;height:170px;margin-top:38px}
+.lc-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lc-plot path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.lc-line{stroke:var(--brand-fill);stroke-width:3}
+.lc-plot .lc-area{fill:var(--brand-fill);opacity:.1}
+.lc-next{stroke:var(--text-3);stroke-width:2;stroke-dasharray:2 6;opacity:.6}
+.lc-goal{position:absolute;inset-inline:0;border-top:1.5px dashed var(--text-3);opacity:.75}
+.lc-goal small{position:absolute;inset-inline-end:0;bottom:2px;font-style:normal;font-size:11px;color:var(--text-2)}
+.lc-pt{--c:var(--text-3);position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--card);border:3px solid var(--c)}
+.lc-pt.st-1{--c:var(--bad)}.lc-pt.st-2{--c:var(--gold)}.lc-pt.st-3{--c:var(--credit)}.lc-pt.st-4{--c:var(--ok)}
+.lc-pt b,.lc-pt small{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;line-height:1.1;text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 3px var(--card)}
+.lc-pt b{bottom:22px;font-size:var(--fs-2);color:var(--text)}
+.lc-pt small{bottom:10px;font-size:10px;color:var(--text-2)}
+.lc-pt.low b{bottom:auto;top:11px}.lc-pt.low small{bottom:auto;top:26px}
+.lc-pt.ahead{border-color:var(--text-3)}
+.lc-pt.ahead b{color:var(--text-2)}
+.lc-x{display:flex;border-top:1px solid var(--border);margin-top:var(--sp-2);padding-top:var(--sp-2);font-size:var(--fs-1);color:var(--text-2)}
+.lc-x span{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.lc-x .now{color:var(--brand-ink);font-weight:800}
+.lc-x .now::after{content:"";display:block;width:20px;height:3px;border-radius:3px;background:var(--brand-fill);margin:2px auto 0}
 /* ── תנועות ── */
 .txn-amt{font-weight:700;color:var(--ok)}
 /* «קבלה» — היומן ותשלומי הכרטיס, כמו בפלט הבנק (receiptHTML של הליבה); זיכוי מיתרה — מקווקו בכחול והסכום בכחול, וחוב שעבר — באדום. */

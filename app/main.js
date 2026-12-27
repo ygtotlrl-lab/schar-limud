@@ -15,7 +15,7 @@ import { icon } from './icons.js';
 import { _slPushOf, ensureSystemMethods, PER, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, slLookups, slSanitizeRows, slSendRows, syncAll } from './domain.js';
 import { snapSharePart } from '../core/snap.js';
 import { motionFill } from './motion.js';
-import { discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashNotesToggle, dashPrevYear, renderDash,
+import { dashFold, discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashNotesToggle, dashPrevYear, renderDash,
          screenDashHTML } from './screens/dash.js';
 import { addListItem, deleteListItem, openListAdd, renderSettingsLists, renderSettingsPanel, saveDefaultTuition,
          screenSettingsHTML, toggleAcc } from './screens/settings.js';
@@ -228,6 +228,7 @@ var DOM_ACTIONS = {
   'tp-add':                  function (el) { tpAddRow(el); },
   'tp-remove':               function (el) { tpRemoveRow(el); },
   'student-open-add':        function () { openAddStudent(); },
+  'dash-fold':               function () { dashFold(); },
   'dash-notes-open':         function () { dashNotesToggle(); },
   'donor-open-add':          function () { openAddDonor(); },
   'student-settings-save':   function () { return runSave(saveStudentSettings, MSG_SAVED); },
