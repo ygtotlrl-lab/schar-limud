@@ -15,11 +15,12 @@ import { acadMonthKey, acadYearHeb, acadYearOf, countInMonth, fmt, isCreditTxn, 
 // הצורה המקוצרת נגזרת מהרשימה שבליבה — שם של עד ארבע אותיות נשאר, וארוך ממנו — שלוש וגרש.
 var MONTH_HE_SHORT=DAY_MONTHS.map(function(n){return n.length<=4?n:n.slice(0,3)+'׳';});
 
-// כרטיס לכל בסיס — מול שכר מלא · מול השכר שנקבע: הכותרת וכפתור המידע שלה, ושלוש טבעות זו לצד זו (עד החודש · סליקה בפועל · מתוך השנה כולה).
+// כרטיס לכל בסיס — מול שכר מלא · מול השכר שנקבע: הכותרת וכפתור המידע שלה, «עד החודש» בטבעת גדולה, ולצדה שני פסים — סליקה בפועל · מתוך השנה כולה.
 var KPI_RINGS=[['עד החודש',0],['סליקה בפועל',1],['מתוך השנה כולה',2]];
 function kpiCardHTML(k,ids){var x=KPI_INFO[k];
   return '<div class="kpi-card"><div class="kpi-card-h"><span>'+esc(x.t)+'</span><button type="button" class="kpi-info" data-act="kpi-info" data-k="'+k+'" aria-label="מה מחושב כאן — '+esc(x.t)+'">'+icon('info')+'</button></div>'+
-    '<div class="kpi-trio">'+KPI_RINGS.map(function(r){var id=ids[r[1]];return '<div class="kpi-mini"><div class="ring" id="dk-ring'+id+'"><b id="dk-pct'+id+'">—</b></div><span class="kpi-l">'+r[0]+'</span></div>';}).join('')+'</div></div>';}
+    '<div class="kpi-trio">'+KPI_RINGS.map(function(r){var id=ids[r[1]],p='id="dk-ring'+id+'"',b='<b id="dk-pct'+id+'">—</b>',l='<span class="kpi-l">'+r[0]+'</span>';
+      return r[1]?'<div class="kbar" '+p+'>'+l+b+'<i></i></div>':'<div class="kpi-main"><div class="ring" '+p+'>'+b+'</div>'+l+'</div>';}).join('')+'</div></div>';}
 // ההסבר — חזותי: למעלה הכלל, זהה בשני הכרטיסים חוץ מהבסיס (מודגש); ומתחת שלוש עמודות — לכל טבעת שני פסים על ציר השנה:
 // עד היכן נספרת החובה ועד היכן התשלומים, וקו «היום». החלק שאחרי היום בפס התשלומים — חיוור: מה שנרשם מראש.
 function kpiNowFrac(){var nowK=dayToday().slice(0,7),i=YEAR_MONTHS.findIndex(function(m){return acadMonthKey(S.DASH_YEAR,m)===nowK;});
@@ -68,9 +69,12 @@ function screenDashHTML() {
   return `
 <div id="panel-dash" class="panel active">
   <div class="dash-kpis">
-    <div class="kpi"><b id="dk-got" class="kpi-n">—</b><span class="kpi-l">נגבה השנה</span></div>
-    <div class="kpi"><b id="dk-tgt" class="kpi-n">—</b><span class="kpi-l">יעד</span></div>
-    <button type="button" class="kpi kpi-btn" data-act="disc-list" aria-label="רשימת ההנחות"><b id="dk-disc" class="kpi-n">—</b><span class="kpi-l">הנחות <small>(יעד ${DISCOUNT_GOAL}%)</small></span></button>
+    <div class="goal">
+      <div class="goal-t"><span class="kpi-l">נגבה השנה</span><b id="dk-got" class="goal-n">—</b></div>
+      <div class="goal-t goal-e"><span class="kpi-l">יעד</span><b id="dk-tgt" class="goal-n">—</b></div>
+      <div class="goal-b"><i id="dk-bar"></i></div>
+    </div>
+    <button type="button" class="kpi" data-act="disc-list" aria-label="רשימת ההנחות"><span class="kpi-ic">${icon('percent')}</span><span class="kpi-l">הנחות <small>(יעד ${DISCOUNT_GOAL}%)</small></span><b id="dk-disc" class="kpi-n">—</b></button>
   </div>
   <div class="kpi-cards">${kpiCardHTML('students',[2,6,4])}${kpiCardHTML('due',[3,7,5])}</div>
   <div class="card">
@@ -167,11 +171,11 @@ function pctNum(got,target){return target>0?Math.round(got/target*100):null;}
 
 function pctText(got,target){var p=pctNum(got,target);return p===null?'—':p+'%';}
 
-// טבעת בצבע שלב ההתקדמות, כמו המד בגיוס: מתחת ל-25 אדום · מתחת ל-50 חרדל · מתחת ל-90 כחול · מ-90 — היעד הושג, ירוק
+// טבעת או פס בצבע שלב ההתקדמות, כמו המד בגיוס: מתחת ל-25 אדום · מתחת ל-50 חרדל · מתחת ל-90 כחול · מ-90 — היעד הושג, ירוק
 function paintRing(ringId,txtId,pn,title,aria){
   var rg=document.getElementById(ringId),txt=pn===null?'—':pn+'%';
   document.getElementById(txtId).textContent=txt;
-  rg.className='ring'+(pn===null?'':pn<25?' st-1':pn<50?' st-2':pn<90?' st-3':' st-4');
+  rg.className=rg.className.split(' ')[0]+(pn===null?'':pn<25?' st-1':pn<50?' st-2':pn<90?' st-3':' st-4');
   rg.style.setProperty('--p',pn===null?0:Math.min(100,pn));
   rg.title=title;rg.setAttribute('aria-label',aria+' '+txt);rg.setAttribute('role','img');
 }
@@ -179,6 +183,9 @@ function paintRing(ringId,txtId,pn,title,aria){
 function pctClass(got,target){var p=pctNum(got,target);return p===null?'':p>=90?'amt-ok':p>=60?'amt-warn':'amt-bad';}
 
 function ofTargetTitle(got,target){return 'נגבה ‎'+fmt(got)+'‎ מתוך יעד ‎'+fmt(target)+'‎';}
+
+// סכום גדול בכרטיס היעד — ה-₪ קטן, אחרי הסכום.
+function goalSum(id,v){document.getElementById(id).innerHTML=v?esc(fmt(v))+'<small>₪</small>':'—';}
 
 function renderDash(){
   if(S.DASH_YEAR===null)S.DASH_YEAR=acadYearOf(dayToday());
@@ -243,14 +250,15 @@ function renderDash(){
   function creditOut(s){return studentCreditIn(s.client_id,S.DASH_YEAR+1);}
   var debtSum=S.STUDENTS.reduce(function(a,s){return a+(slHasTuition(s)?prevDebt(s):0);},0),yearTgt=grandTgt+debtSum;
   var outSum=S.STUDENTS.reduce(function(a,s){return a+creditOut(s);},0);
-  // שלוש הקוביות — הנגבה של עמודת הסה״כ, והיעד — של הטבלה ועוד החוב משנים קודמות.
-  document.getElementById('dk-got').textContent='₪'+fmt(Math.round((grand-outSum)*100)/100);
+  // כרטיס היעד וההנחות — הנגבה של עמודת הסה״כ, והיעד — של הטבלה ועוד החוב משנים קודמות.
+  var got=Math.round((grand-outSum)*100)/100;
+  goalSum('dk-got',got);goalSum('dk-tgt',yearTgt);
+  document.getElementById('dk-bar').style.width=(yearTgt>0?Math.max(0,Math.min(100,got/yearTgt*100)):0)+'%';
   // ההנחה בכרטיסים — בכל חודשי הפעילות של השנה: כמה השכר שבכרטיס נמוך משכר ברירת המחדל של השיעור; בלי קשר לגבייה. היעד — 10%: מתחתיו אדום, וממנו ומעלה ירוק.
   var DD=discData(),defT=DD.defT,perT=DD.perT;
   var disc=defT>0?discPct(defT-perT,defT):null,de=document.getElementById('dk-disc');
   de.textContent=disc===null?'—':disc+'%';de.className='kpi-n '+(disc===null?'':disc<DISCOUNT_GOAL?'amt-bad':'amt-ok');
   de.title=disc===null?'':'הנחה בכרטיסים ‎'+fmt(Math.round(defT-perT))+'‎ מתוך ‎'+fmt(defT)+'‎ לפי שכר ברירת המחדל';
-  document.getElementById('dk-tgt').textContent=yearTgt?'₪'+fmt(yearTgt):'—';
   // שלושה זוגות, באותו חישוב: החובה — מתחילת השנה ועד סוף הטווח, ועוד החוב שעבר משנה קודמת; והתשלומים שתאריכם עד סוף הטווח, כולל זיכוי מיתרה.
   // «עד החודש» — שני הטווחים עד סוף החודש הנוכחי; «כולל מראש» — החובה עד החודש, והתשלומים — כל מה שנרשם לשנה; «עד סוף השנה» — השנה כולה.
   // השכר: «מול שכר מלא» — שכר ברירת המחדל של השיעור; «מול השכר שנקבע» — השכר שבכרטיס (studentTuition).
