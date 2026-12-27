@@ -278,28 +278,28 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 
 /* ── מסכים ── */
 /* ── דשבורד ── */
-/* הלוח השנתי — נקי, כמו בטבלאות תשלומים: סכום מלא — מספר בדיו, והצבע לחריג בלבד: פחות מהמלא — בתגית אדומה, חודש שהגיע ולא שולם — עיגול אדום ריק, ושעוד לא הגיע — ריק.
+/* הלוח השנתי — נקי, כמו בטבלאות תשלומים: סכום מלא — מספר בדיו, והצבע לחריג בלבד, באותו מספר ובאותו משקל: פחות מהמלא — באדום, חודש שהגיע ולא שולם — 0 באדום, ושעוד לא הגיע — ריק.
    עמודת השם דביקה בימין (RTL) והחודשים נגללים לרוחב. */
-.dash-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dash-scroll{container-type:inline-size;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tbl.pivot td,.tbl.pivot th{white-space:nowrap;height:42px;padding:var(--sp-1) var(--sp-2);border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
-.tbl.pivot tbody td.num{font-weight:500;color:var(--text)}
-@media (hover:hover){.tbl.pivot tbody tr:not(.grp):hover td{background:var(--bg)}}
+.tbl.pivot .det td.num{font-weight:500;color:var(--text)}
+.tbl.pivot .det td.tot{font-weight:700;color:var(--brand-ink)}
+@media (hover:hover){.tbl.pivot .det tr:not(.grp):hover td{background:var(--bg)}}
 .tbl.pivot th.stu,.tbl.pivot td.stu{position:sticky;right:0;z-index:var(--z-1);text-align:right;font-weight:600;min-width:6rem;background:var(--card)}
 .tbl.pivot thead th{background:var(--card);color:var(--text-2);padding-block:var(--sp-3)}
 /* החודש הנוכחי — מודגש, ופס קצר מתחתיו */
 .tbl.pivot thead th.now{color:var(--brand-ink);font-weight:800}
 .tbl.pivot thead th.now::after{content:"";display:block;width:26px;height:3px;border-radius:3px;background:var(--brand-fill);margin:3px auto 0}
 .tbl.pivot tbody tr.grp td{height:34px;background:var(--card-2);color:var(--brand-ink);font-weight:700;border-bottom:none}
-.tbl.pivot .low{display:inline-block;padding:2px var(--sp-2);border-radius:var(--r-7);line-height:var(--lh-3);font-weight:600;color:var(--bad);background:var(--bad-soft)}
-.tbl.pivot .miss{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--bad);opacity:.75;vertical-align:middle}
+.tbl.pivot .low{color:var(--bad)}
 .tbl.pivot td.off{color:var(--text-3);opacity:var(--op-3)}
 .tbl.pivot td.zero{color:var(--text-3);font-weight:400}
 .tbl.pivot td.tot,.tbl.pivot th.tot{font-weight:800;color:var(--brand-ink)}
-.tbl.pivot tfoot td{height:38px;color:var(--text-2);font-weight:500}
-.tbl.pivot tfoot td.amt-ok{color:var(--ok);font-weight:700}.tbl.pivot tfoot td.amt-warn{color:var(--warn);font-weight:700}.tbl.pivot tfoot td.amt-bad{color:var(--bad);font-weight:700}
-.tbl.pivot tfoot tr.top td{color:var(--text);font-weight:800}
-.tbl.pivot tbody:not([hidden])+tfoot tr.top td{border-top:2px solid var(--brand-fill)}
-.dash-fold{width:100%;border:0;background:var(--card);color:var(--brand-ink);font:inherit;font-weight:700;padding:var(--sp-5);display:flex;align-items:center;justify-content:center;gap:var(--sp-2);cursor:pointer}
+.tbl.pivot .sum td{height:38px;color:var(--text-2);font-weight:500}
+.tbl.pivot .sum td.amt-ok{color:var(--ok);font-weight:700}.tbl.pivot .sum td.amt-warn{color:var(--warn);font-weight:700}.tbl.pivot .sum td.amt-bad{color:var(--bad);font-weight:700}
+.tbl.pivot .sum tr.top td{color:var(--text);font-weight:800}
+.tbl.pivot td.fold-c{padding:0;height:auto}
+.dash-fold{position:sticky;right:0;width:100cqw;border:0;background:var(--card);color:var(--brand-ink);font:inherit;font-weight:700;padding:var(--sp-5);display:flex;align-items:center;justify-content:center;gap:var(--sp-2);cursor:pointer}
 .dash-fold .ico{transition:transform var(--dur-2)}
 .dash-fold[aria-expanded=true] .ico{transform:rotate(180deg)}
 .paid-cell{color:var(--ok);font-weight:700;text-align:center}
@@ -494,7 +494,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
   .tbl.pivot td.stu{overflow:hidden;text-overflow:ellipsis}
   .tbl.pivot td,.tbl.pivot th{padding-inline:2px;font-size:var(--fs-2)}
   .tbl.pivot .stu{padding-inline-start:var(--sp-6)}
-  .tbl.pivot tfoot td.num{font-size:11.5px;letter-spacing:-.02em}
+  .tbl.pivot .sum td.num{font-size:11.5px;letter-spacing:-.02em}
 }
 @media (min-width:640px){
   .tbl td{padding:var(--sp-4) var(--sp-5);font-size:inherit}

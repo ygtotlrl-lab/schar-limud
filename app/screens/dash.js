@@ -77,6 +77,10 @@ function screenDashHTML() {
       <span class="ring"><b id="dk-disc">—</b></span><span class="kpi-l">מתוך יעד של ${DISCOUNT_GOAL}%</span><i></i></button>
   </div>
   <div class="card">
+    <button type="button" class="card-hdr notes-hdr" id="dash-notes-btn" data-act="dash-notes-open" aria-expanded="false" aria-controls="dash-notes-box"><h3>טיוטת הערות</h3><span id="dash-notes-st" class="notes-st"></span>${icon('down')}</button>
+    <div class="card-body" id="dash-notes-box" hidden>${richHTML('dash-notes','',{cls:'notes-ta',ph:'הערות, משימות ותזכורות',label:'טיוטת הערות',attrs:'data-inp="dash-notes" data-chg="dash-notes"'})}</div>
+  </div>
+  <div class="card">
     <div class="card-hdr">
       <h3>לוח שנתי</h3>
       <!-- ממשק RTL: קדימה בזמן = שמאלה. הכפתור הימני (הראשון ב-DOM) מוביל
@@ -90,29 +94,24 @@ function screenDashHTML() {
     <div class="dash-scroll">
       <table class="tbl pivot">
         <thead id="dash-thead"></thead>
-        <tbody id="dash-tbody" hidden></tbody>
-        <tfoot id="dash-tfoot"></tfoot>
+        <tbody id="dash-sum" class="sum"></tbody>
+        <tbody><tr><td class="fold-c" colspan="14"><button type="button" class="dash-fold" id="dash-fold" data-act="dash-fold" aria-expanded="false" aria-controls="dash-tbody"><span>פירוט לפי תלמיד · <b id="dash-fold-n"></b></span>${icon('down')}</button></td></tr></tbody>
+        <tbody id="dash-tbody" class="det" hidden></tbody>
       </table>
     </div>
-    <button type="button" class="dash-fold" id="dash-fold" data-act="dash-fold" aria-expanded="false" aria-controls="dash-tbody"><span>פירוט לפי תלמיד · <b id="dash-fold-n"></b></span>${icon('down')}</button>
   </div>
   <div class="card">
     <div class="card-hdr"><h3>גרף גביה חודשי</h3></div>
     <div class="card-body"><div id="dash-chart" class="dash-chart"></div></div>
   </div>
-  <div class="card">
-    <button type="button" class="card-hdr notes-hdr" id="dash-notes-btn" data-act="dash-notes-open" aria-expanded="false" aria-controls="dash-notes-box"><h3>טיוטת הערות</h3><span id="dash-notes-st" class="notes-st"></span>${icon('down')}</button>
-    <div class="card-body" id="dash-notes-box" hidden>${richHTML('dash-notes','',{cls:'notes-ta',ph:'הערות, משימות ותזכורות',label:'טיוטת הערות',attrs:'data-inp="dash-notes" data-chg="dash-notes"'})}</div>
-  </div>
 </div>
 `;
 }
 
-// הטבלה סגורה בכל כניסה — שורות הסיכום בלבד, והכפתור שמתחתיה פותח וסוגר את פירוט התלמידים.
+// הטבלה סגורה בכל כניסה — שורות הסיכום למעלה, והכפתור שמתחתיהן פותח מתחתיו את פירוט התלמידים; הכפתור נשאר במקומו והדף אינו זז.
 function dashFold(){
   var b=document.getElementById('dash-fold'),t=document.getElementById('dash-tbody'),open=t.hidden;
   t.hidden=!open;b.setAttribute('aria-expanded',String(open));
-  if(!open)b.scrollIntoView({block:'nearest'});
 }
 
 // מעבר בין השנים — כמו כניסה: הטבעות והפסים מתמלאים מחדש.
@@ -134,7 +133,6 @@ function dashNotesToggle(){
   var b=document.getElementById('dash-notes-btn'),x=document.getElementById('dash-notes-box'),open=x.hidden;
   if(!open)dashNotesSave();
   x.hidden=!open;b.setAttribute('aria-expanded',String(open));
-  if(open)x.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 
 function dashNotesSave(){
@@ -249,10 +247,10 @@ function renderDash(){
           cellsHTML+='<td class="num mo off" title="מחוץ לתקופות הפעילות של התלמיד">·</td>';return;
         }
         var extra=v&&!studentInMonth(s,S.DASH_YEAR,m)?' title="תנועה בחודש שמחוץ לתקופות הפעילות של התלמיד"':'';
-        // חודש שעוד לא הגיע — ריק; וחודש שהגיע ולא שולם בו — מסגרת אדומה (למי שיש לו שכר).
+        // חודש שעוד לא הגיע — ריק; וחודש שהגיע ולא שולם בו — 0 באדום (למי שיש לו שכר).
         if(!v){var ahead=acadMonthKey(S.DASH_YEAR,m)>curK,miss=!ahead&&defT>0;
-          cellsHTML+='<td class="num mo '+(ahead?'ahead':'zero')+'">'+(ahead?'':miss?'<i class="miss" title="לא שולם" aria-label="לא שולם"></i>':'—')+'</td>';return;}
-        // סכום מלא — מספר נקי; וסכום שמתחת לשכר ברירת המחדל של השיעור — בתגית אדומה: הנחה, תשלום חלקי, או חודש שלא הושלם (גם כשהיעד לפי החובה).
+          cellsHTML+='<td class="num mo '+(ahead?'ahead':'zero')+'">'+(ahead?'':miss?'<span class="low" title="לא שולם">0</span>':'—')+'</td>';return;}
+        // סכום מלא — מספר נקי; וסכום שמתחת לשכר ברירת המחדל של השיעור — באדום: הנחה, תשלום חלקי, או חודש שלא הושלם (גם כשהיעד לפי החובה).
         cellsHTML+='<td class="num mo"'+extra+'>'+(v<defT?'<span class="low">'+fmt(v)+'</span>':fmt(v))+'</td>';
       });
       grand=Math.round((grand+tot)*100)/100;gSum=Math.round((gSum+tot)*100)/100;
@@ -283,7 +281,7 @@ function renderDash(){
   // כמה תלמידים היו פעילים בשלב כלשהו בשנה — ולא סכום החודשים.
   var yearCnt=S.STUDENTS.filter(function(s){return slHasTuition(s)&&YEAR_MONTHS.some(function(m){return studentInMonth(s,S.DASH_YEAR,m);});}).length;
   tf+='<td class="num tot" title="תלמידים שהיו פעילים בשלב כלשהו בשנה זו">'+(yearCnt||'—')+'</td></tr>';
-  document.getElementById('dash-tfoot').innerHTML=tf;
+  document.getElementById('dash-sum').innerHTML=tf;
   // חוב שעבר משנה קודמת — תנועות בסעיף DEBT_METHOD בשנה המוצגת: מוסיף ליעד השנתי ולחובה שבטבעות.
   // ובמראה — מה שעבר מהשנה המוצגת לשנה הבאה: חוב יוצא מהחובה, ויתרת זכות יוצאת מהתשלומים (תנועות השנה הבאה).
   function prevDebt(s){return studentDebtIn(s.client_id,S.DASH_YEAR)-studentDebtIn(s.client_id,S.DASH_YEAR+1);}
