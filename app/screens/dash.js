@@ -261,16 +261,14 @@ function renderDash(){
   var tgt={},grandTgt=0;
   YEAR_MONTHS.forEach(function(m){tgt[m]=monthTarget(S.DASH_YEAR,m);grandTgt+=tgt[m];});
   // הסיכום — שורה לכל חודש: פס הנגבה מתוך היעד בצבע שלב ההתקדמות, האחוז, והסכומים באלפים (K) — הסכום המלא בריחוף.
-  // סולם אחד לכל הפסים: עד החודש הגבוה (ולא מעבר ל-200%), כך שקו היעד — 100% — באותו מקום בכולם, ורואים בכמה עברו אותו.
-  var top=Math.min(200,Math.max.apply(null,[100].concat(YEAR_MONTHS.map(function(m){return pctNum(colT[m]||0,tgt[m])||0;})))),goal='--g:'+(100/top*100).toFixed(2)+'%';
   function sumRow(cls,lab,g,t,n,ahead){
     var p=pctNum(g,t),no=p===null||(!g&&ahead),st=no?'':stageCls(p);
     return '<tr class="'+cls+(!g&&ahead?' ahead':'')+'" title="'+ofTargetTitle(g,t)+'"><th scope="row">'+lab+'</th>'+
-      '<td class="ms-b"><i class="'+st+'" style="'+goal+';--p:'+((no?0:Math.min(top,p))/top*100).toFixed(2)+'%"><s></s>'+(!no&&p>100?'<em></em>':'')+'</i></td><td class="ms-g">'+(no?'':p>100?'<span class="ms-over">'+pctText(g,t)+'</span>':pctText(g,t))+'</td>'+
+      '<td class="ms-b"><i class="'+st+'" style="--p:'+(no?0:Math.min(100,p))+'%"><s></s>'+(!no&&p>=100?'<em>'+icon('check')+'</em>':'')+'</i></td><td class="ms-g">'+(no?'':pctText(g,t))+'</td>'+
       '<td class="ms-g">'+(g?fmtK(g):'')+'</td><td>'+(t?fmtK(t):'')+'</td><td>'+(n||'')+'</td></tr>';
   }
   var yearCnt=S.STUDENTS.filter(function(s){return slHasTuition(s)&&YEAR_MONTHS.some(function(m){return studentInMonth(s,S.DASH_YEAR,m);});}).length;
-  var tf='<thead><tr><th>חודש</th><th class="ms-b"><span class="ms-t" style="'+goal+'"><span>100%</span></span></th><th>אחוז</th><th>נגבה</th><th title="השכר שבכרטיס של כל תלמיד פעיל בחודש — השכר שנקבע">יעד</th><th title="מספר התלמידים הפעילים בחודש, לפי תקופות הפעילות; ובסה״כ — מי שהיה פעיל בשלב כלשהו בשנה">פעילים</th></tr></thead><tbody>'+
+  var tf='<thead><tr><th>חודש</th><th class="ms-b"></th><th>אחוז</th><th>נגבה</th><th title="השכר שבכרטיס של כל תלמיד פעיל בחודש — השכר שנקבע">יעד</th><th title="מספר התלמידים הפעילים בחודש, לפי תקופות הפעילות; ובסה״כ — מי שהיה פעיל בשלב כלשהו בשנה">פעילים</th></tr></thead><tbody>'+
     YEAR_MONTHS.map(function(m){var k=acadMonthKey(S.DASH_YEAR,m);return sumRow(k===curK?'now':'',MONTH_HE_SHORT[m],colT[m]||0,tgt[m],countInMonth(S.DASH_YEAR,m),k>curK);}).join('')+
     sumRow('tot','סה״כ',grand,grandTgt,yearCnt,false)+'</tbody>';
   document.getElementById('dash-sum').innerHTML=tf;
