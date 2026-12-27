@@ -73,7 +73,7 @@ create table if not exists public.sl_students (
   cls text not null,
   cycle integer,
   constraint sl_students_pkey PRIMARY KEY (client_id),
-  constraint sl_students_cls_check CHECK ((cls = ANY (ARRAY['a'::text, 'b'::text, 'g'::text, 's'::text, 'd'::text]))),
+  constraint sl_students_cls_check CHECK ((cls = ANY (ARRAY['a'::text, 'b'::text, 'g'::text, 's'::text, 't'::text, 'd'::text]))),
   constraint sl_students_handled_check CHECK ((handled ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text)),
   constraint sl_students_periods_check CHECK (sl_students_periods_ok(periods)),
   constraint sl_students_name_req CHECK ((deleted OR (name <> ''::text)))

@@ -2,7 +2,7 @@
 import { MSG_DELETE, MSG_SAVED_LOCAL, dayNoon, dayToday } from '../../core/util.js';
 import { idEq, schedulePush, tombKill } from '../../core/sync.js';
 import { amtSet, ask, cardWinHTML, closeModal, esc, openModal, toast, uiNoDialog } from '../../core/ui.js';
-import { BAL_CREDIT, BAL_CREDIT_IN, BAL_CREDIT_OUT, BAL_DEBT, BAL_DEBT_IN, BAL_DEBT_OUT, BAL_MOVED, BAL_SPREAD, SNAP_APP, SNAP_CARD, SNAP_TXNS, SNAP_TXN_MAX, SNAP_YEAR, CLS_NAME, CLS_NO_CYCLE, CLS_NO_TUITION, CLS_PICK, CREDIT_METHOD, DEBT_METHOD, MSG_ADD_STUDENT, MSG_CHANGE_NOT_SAVED, MSG_CLS_REQUIRED,
+import { BAL_CREDIT, BAL_CREDIT_IN, BAL_CREDIT_OUT, BAL_DEBT, BAL_DEBT_IN, BAL_DEBT_OUT, BAL_MOVED, BAL_SPREAD, SNAP_APP, SNAP_CARD, SNAP_TXNS, SNAP_TXN_MAX, SNAP_YEAR, CLS_DONOR, CLS_NAME, CLS_NO_CYCLE, CLS_NO_TUITION, CLS_PICK, CREDIT_METHOD, DEBT_METHOD, MSG_ADD_STUDENT, MSG_ADD_DONOR, MSG_DONOR_EDIT, MSG_DONOR_YEAR, MSG_CHANGE_NOT_SAVED, MSG_CLS_REQUIRED,
          MSG_DEL_NOT_SAVED, MSG_DEL_STUDENT_ANON, MSG_DEL_STUDENT_POST, MSG_DEL_STUDENT_PRE,
          MSG_STUDENTS_MANAGE, MSG_STUDENTS_UPDATED, MSG_YEAR_ROLL_TITLE, MSG_STUDENT_DELETED, MSG_STUDENT_SAVE_FAIL, MSG_YEAR_ROLL_DONE, MSG_YEAR_UNSET, 
          MSG_NAME_REQUIRED,
@@ -88,15 +88,18 @@ function progHTML(p){
   var pct=Math.min(100,Math.round(p.paid/p.req*1000)/10);
   return bar(pct,'stu-prog'+(p.paid>=p.req-0.005?' full':''));
 }
+// תורם — בלי דרישה ובלי מצב חודש: כמה נתרם בשנת הלימודים.
+function donorYear(s){var y=acadYearOf(dayToday()),p=yearTxns(s,y).reduce(function(a,t){return a+(isCreditTxn(t)||isDebtTxn(t)?0:parseFloat(t.amount)||0);},0);
+  return p?'<span class="stu-st ok">'+MSG_DONOR_YEAR+' '+fmt(Math.round(p*100)/100)+' &#8362;</span>':'';}
 function studentRowHTML(s,arch){
   var d=calcDistribution(s.client_id,acadYearOf(dayToday())),cr=distCredit(d),hd=!arch&&studentHandled(s);
   var td=arch?null:stuToDate(d),free=!!CLS_NO_TUITION[s.cls];
   var lead=arch?'<span class="stu-av" aria-hidden="true">'+esc(stuInitials(s.name))+'</span>'
     :'<button class="stu-check'+(hd?' is-on':'')+'" data-act="handled-toggle" data-id="'+esc(s.client_id)+'" aria-pressed="'+(hd?'true':'false')+'" aria-label="טופל החודש — '+esc(s.name)+'" title="'+(hd?'טופל החודש':'סמן שטופל החודש')+'">'+(hd?icon('check'):'')+'</button>';
   var meta=CLS_NAME[s.cls]||'';
-  return '<div class="stu-row'+(hd?' is-handled':'')+(free?' is-free':'')+'">'+lead+'<button class="stu-open" data-act="student-open" data-id="'+esc(s.client_id)+'">'+
+  return '<div class="stu-row'+(hd?' is-handled':'')+(free&&s.cls!==CLS_DONOR?' is-free':'')+'">'+lead+'<button class="stu-open" data-act="student-open" data-id="'+esc(s.client_id)+'">'+
     '<span class="stu-hd"><span class="stu-txt"><span class="stu-name"><span class="student-name">'+esc(s.name)+'</span>'+pendStuTag(s)+'</span>'+
-      (arch?(meta?'<small class="stu-meta">'+esc(meta)+'</small>':''):stuMonthState(d))+'</span>'+
+      (arch?(meta?'<small class="stu-meta">'+esc(meta)+'</small>':''):s.cls===CLS_DONOR?donorYear(s):stuMonthState(d))+'</span>'+
     (cr>0?'<span class="badge blue" title="יתרת זכות — שולם מראש, אינו מקוזז מהחוב">'+stIcon(icon('repeat'))+'&#8362;'+fmt(cr)+'</span>':'')+'</span>'+
     (td&&td.req>0?progHTML(td)+'<span class="stu-ft"><span>שולם &#8362;'+fmt(td.paid)+' מתוך &#8362;'+fmt(td.req)+'</span><span>'+Math.min(100,Math.round(td.paid/td.req*100))+'%</span></span>':'')+
   '</button></div>';
@@ -147,6 +150,7 @@ function studentArchiveToggle(){S.SC_ARCH=!S.SC_ARCH;renderStudentPanel();window
 function openStudentsManage(){
   openModal(MSG_STUDENTS_MANAGE,'<div class="admin-list">'+
     '<button class="admin-item menu-plain" data-act="student-open-add"><span class="admin-ico">'+icon('plus')+'</span>הוספת תלמיד</button>'+
+    '<button class="admin-item menu-plain" data-act="donor-open-add"><span class="admin-ico">'+icon('plus')+'</span>'+MSG_ADD_DONOR+'</button>'+
     '<button class="admin-item menu-warn" data-act="year-open"><span class="admin-ico">'+icon('cycle')+'</span>מעבר שנתי</button>'+
   '</div>','');
 }
@@ -178,6 +182,19 @@ function openAddStudent(){
   openModal(MSG_ADD_STUDENT, body, foot);
 }
 
+// תורם חדש — שם בלבד; התקופה נפתחת מתחילת שנת הלימודים, כך שכל תרומה בשנה זו בתוכה.
+function openAddDonor(){
+  openModal(MSG_ADD_DONOR,'<div class="frm-row frm-row-last"><label for="new-dn-name">שם</label><input id="new-dn-name" type="text" placeholder="שם התורם"></div>',
+    '<button class="btn out" data-act="modal-close">ביטול</button><button class="btn" data-act="donor-add" data-ksave>'+icon('save')+'שמירה</button>');
+}
+function saveNewDonor(){
+  var name=document.getElementById('new-dn-name').value.trim();
+  if(!name){toast(MSG_NAME_REQUIRED, null, 'bad');return;}
+  var row={client_id:pendingCid('donor',name),name:name,card_settings:{},periods:[{start:acadMonthKey(acadYearOf(dayToday()),YEAR_MONTHS[0]),end:null}],handled:null,cls:CLS_DONOR,cycle:null,deleted:false,deleted_at:null,deleted_by:null};
+  if(!slLocalWrite('sl_students',row)){toast(MSG_CHANGE_NOT_SAVED,5000,'bad');return;}
+  releaseCid('donor');
+  return true;}
+
 function saveNewStudent(){var name=document.getElementById('new-st-name').value.trim(),tuition=document.getElementById('new-st-tuition').value.replace(/,/g,'').trim(),cls=document.getElementById('new-st-cls').value;if(!name){toast(MSG_NAME_REQUIRED, null, 'bad');return;}if(CLS_PICK.indexOf(cls)<0){toast(MSG_CLS_REQUIRED, null, 'bad');return;}var per=PER.read(document.getElementById('modal'));if(per.err){toast(per.err, null, 'bad');return;}var cs={};var tuitionVal=parseInt(tuition,10);if(tuition&&(!isFinite(tuitionVal)||tuitionVal<0)){toast(MSG_TUITION_POSITIVE, null, 'bad');return;}if(tuition)cs.monthly_tuition=tuitionVal;
   var cid=pendingCid('student',[name,tuition,cls,JSON.stringify(per.ps)].join(' '));
   var row={client_id:cid,name:name,card_settings:cs,periods:per.ps,handled:null,cls:cls,cycle:slCycleFor(cls)||null,deleted:false,deleted_at:null,deleted_by:null};
@@ -204,14 +221,14 @@ function deleteStudent(){var s=scStudent();
 function openYearTransition(){
   var plan=slYearPlan();if(!plan){toast(MSG_YEAR_UNSET, null, 'warn');return;}
   var nb=plan.up.filter(function(s){return s.cls==='b';}).length,na=plan.up.length-nb;
-  var ns=S.STUDENTS.filter(function(s){return s.cls==='s'&&!s.deleted&&!studentArchived(s);}).length;
   openModal(MSG_YEAR_ROLL_TITLE,
     '<div class="year-note">'+
       '<strong class="danger-strong">'+stIcon('warn')+'פעולה בלתי הפיכה!</strong><br>'+
       '• שיעור ג׳ ('+plan.grad.length+') — התקופה נסגרת ב'+esc(monthKeyLabel(plan.close))+', ועוברים לארכיון ('+esc(cycleLabel(plan.year))+')<br>'+
       '• שיעור ב׳ ⟵ שיעור ג׳ ('+nb+')<br>'+
       '• שיעור א׳ ⟵ שיעור ב׳ ('+na+')<br>'+
-      (ns?'• '+esc(CLS_NAME.s)+' ('+ns+') — ללא שינוי<br>':'')+
+      ['s',CLS_DONOR].map(function(c){var n=S.STUDENTS.filter(function(s){return s.cls===c&&!s.deleted&&!studentArchived(s);}).length;
+        return n?'• '+esc(CLS_NAME[c])+' ('+n+') — ללא שינוי<br>':'';}).join('')+
       '• שנת הלימודים: '+esc(cycleLabel(plan.year).replace('מחזור ',''))+' ⟵ '+esc(cycleLabel(plan.year+1).replace('מחזור ',''))+
       (plan.skip.length?'<br>• לא נסגרים — תקופה שמתחילה אחרי '+esc(monthKeyLabel(plan.close))+': '+plan.skip.map(function(s){return esc(s.name);}).join(', '):'')+
     '</div>'+
@@ -286,7 +303,7 @@ function renderStudentCard(){
 
 // ── עריכת פרטי התלמיד — חלון מעל הכרטיס, כמו עריכת הכרטיס בגיוס: שמירה בכפתור, והמחיקה מתוכו ──
 // שם · שכ״ל חודשי · שיעור · מחזור — ארבעה שווים בשורה אחת (בטלפון — שתיים); שכ״ל ריק — ברירת המחדל בטקסט הממלא; מתחתם תקופות הפעילות, ומתחתן שכר לתקופה — במראה משלו.
-// «השלמת חוב בוגרים» — השם בלבד; השלוחים — בלי מחזור.
+// תורם ו«השלמת חוב בוגרים» — השם בלבד; השלוחים — בלי מחזור.
 // שכ״ל ריק — ברירת המחדל של השיעור, בטקסט הממלא: שיהיה ברור שלא הוזן שכר אישי.
 function tuPh(cls){var d=slDefaultTuition({cls:cls});return d>0?'ברירת מחדל · '+fmt(d):'ברירת מחדל';}
 function openStudentEdit(){
@@ -301,7 +318,7 @@ function openStudentEdit(){
     (free?'':'<div class="frm-row"><span class="frm-lbl">תקופות פעילות</span><div id="sc-periods">'+PER.editorHTML(slPeriods(s))+'</div></div>'+
     '<div class="tp-box"><div class="tp-box-t">'+icon('cash')+'<span><b>שכר לתקופה</b> — חל רק בחודשים שבתקופה, ושאר החודשים לפי השכר הנקוב</span></div>'+
       '<div id="sc-tperiods">'+tpEditorHTML(slTuitionPeriods(s))+'</div></div>');
-  openModal('עריכת פרטי התלמיד',body,
+  openModal(s.cls===CLS_DONOR?MSG_DONOR_EDIT:'עריכת פרטי התלמיד',body,
     '<button class="btn out" data-act="modal-close">ביטול</button>'+
     '<button class="btn danger" data-act="student-del">'+icon('del')+'מחיקה</button>'+
     '<button class="btn" data-act="student-settings-save" data-ksave>'+icon('save')+'שמירה</button>');
@@ -456,7 +473,7 @@ function saveStudentSettings(){
   return true;
 }
 
-export { openStudentEdit, scShare, deleteStudent, tpAddRow, tpRemoveRow, doYearTransition, openAddStudent, openStudentsManage, openYearTransition,
+export { openAddDonor, saveNewDonor, openStudentEdit, scShare, deleteStudent, tpAddRow, tpRemoveRow, doYearTransition, openAddStudent, openStudentsManage, openYearTransition,
          renderScAnnual, renderStudentPanel,
          saveNewStudent, saveStudentSettings, scClsChanged, screenStudentHTML, studentArchiveToggle,
          studentBack, studentOpen, studentSearch };

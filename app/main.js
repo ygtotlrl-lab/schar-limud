@@ -9,7 +9,7 @@ import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comboMore, comboPick, dragCancel, dragDown, dragMove, dragUp,
          esc, modalDismiss, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
-import { KV_TABLE, MSG_CHANGE_NOT_SAVED, PUSH_TABLES, SL_NEVER_MIRROR_SETTINGS, MSG_STUDENT_ADDED, MSG_TXN_SAVED } from './constants.js';
+import { KV_TABLE, MSG_CHANGE_NOT_SAVED, PUSH_TABLES, SL_NEVER_MIRROR_SETTINGS, MSG_STUDENT_ADDED, MSG_DONOR_ADDED, MSG_TXN_SAVED } from './constants.js';
 import { S, shell } from './state.js';
 import { icon } from './icons.js';
 import { _slPushOf, acadYearHeb, acadYearOf, ensureSystemMethods, PER, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, slLookups, slSanitizeRows, slSendRows, syncAll } from './domain.js';
@@ -19,7 +19,7 @@ import { discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, das
          screenDashHTML } from './screens/dash.js';
 import { addListItem, deleteListItem, openListAdd, renderSettingsLists, renderSettingsPanel, saveDefaultTuition,
          screenSettingsHTML, toggleAcc } from './screens/settings.js';
-import { scShare, deleteStudent, doYearTransition, openAddStudent, openStudentsManage, openYearTransition,
+import { scShare, deleteStudent, doYearTransition, openAddDonor, saveNewDonor, openAddStudent, openStudentsManage, openYearTransition,
          renderScAnnual, renderStudentPanel,
          openStudentEdit, saveNewStudent, saveStudentSettings, scClsChanged, screenStudentHTML, studentArchiveToggle,
          studentBack, studentOpen, studentSearch, tpAddRow, tpRemoveRow } from './screens/student.js';
@@ -199,6 +199,7 @@ var DOM_ACTIONS = {
   'ask-no':       function () { closeAsk(false); },
   'ask-yes':      function () { closeAsk(true); },
   'student-add':  function () { return runSave(saveNewStudent, MSG_STUDENT_ADDED); },
+  'donor-add':    function () { return runSave(saveNewDonor, MSG_DONOR_ADDED); },
   'show-panel':   function (el) { showPanel(el.getAttribute('data-panel'), el); },
   'acc-toggle':   function (el) { toggleAcc(el.getAttribute('data-acc')); },
   'list-add':     function (el) { openListAdd(el.getAttribute('data-list')); },
@@ -227,6 +228,7 @@ var DOM_ACTIONS = {
   'tp-add':                  function (el) { tpAddRow(el); },
   'tp-remove':               function (el) { tpRemoveRow(el); },
   'student-open-add':        function () { openAddStudent(); },
+  'donor-open-add':          function () { openAddDonor(); },
   'student-settings-save':   function () { return runSave(saveStudentSettings, MSG_SAVED); },
   'txn-save':                function () { return runSave(saveTxn, MSG_TXN_SAVED); },
   'tuition-save':            function (el) { return runSave(function () { return saveDefaultTuition(el); }); },

@@ -106,6 +106,7 @@ var MSG_ITEM_MISSING = 'הפריט לא נמצא';
 var MSG_DELETED_OK = 'נמחק';
 
 var MSG_ADD_STUDENT = 'הוספת תלמיד';
+var MSG_ADD_DONOR = 'הוספת תורם', MSG_DONOR_ADDED = 'תורם נוסף', MSG_DONOR_EDIT = 'עריכת פרטי התורם', MSG_DONOR_YEAR = 'נתרם השנה';
 var MSG_ADD_METHOD = 'הוספת אמצעי תשלום';
 var MSG_METHOD_LABEL = 'שם האמצעי';
 var MSG_VALUE_REQUIRED = 'יש להזין ערך';
@@ -139,17 +140,19 @@ var PUSH_TABLES = ['sl_students', 'sl_transactions', KV_TABLE, 'sl_lookups'];
 // סוג הרשימה ב-sl_lookups — אמצעי תשלום.
 var LK_METHOD = 'method';
 
-// השיעור — קבוע, כמו בהנהלה: הסדר א׳ ⟵ ב׳ ⟵ ג׳ ⟵ השלוחים ⟵ השלמת חוב בוגרים, והמחזור — שנת הסיום: ג׳ שנת הלימודים, ב׳ הבאה, א׳ שלאחריה.
-var CLS_LIST = ['a', 'b', 'g', 's', 'd'];
-var CLS_NAME = { a: 'שיעור א׳', b: 'שיעור ב׳', g: 'שיעור ג׳', s: 'התלמידים השלוחים', d: 'השלמת חוב בוגרים' };
+// השיעור — קבוע, כמו בהנהלה: הסדר א׳ ⟵ ב׳ ⟵ ג׳ ⟵ השלוחים ⟵ תורמים ⟵ השלמת חוב בוגרים, והמחזור — שנת הסיום: ג׳ שנת הלימודים, ב׳ הבאה, א׳ שלאחריה.
+var CLS_LIST = ['a', 'b', 'g', 's', 't', 'd'];
+// תורמים — כרטיס לכל תורם, שנוסף ב«הוספת תורם» ואינו שיעור שנבחר.
+var CLS_DONOR = 't';
+var CLS_NAME = { a: 'שיעור א׳', b: 'שיעור ב׳', g: 'שיעור ג׳', s: 'התלמידים השלוחים', t: 'תורמים', d: 'השלמת חוב בוגרים' };
 // השיעורים שנבחרים בהוספה ובכרטיס — «השלמת חוב בוגרים» הוא כרטיס אחד, ואינו שיעור של תלמיד.
 var CLS_PICK = ['a', 'b', 'g', 's'];
-// השלוחים והבוגרים — בלי מחזור ובלי מעבר שנתי.
-var CLS_NO_CYCLE = { s: true, d: true };
+// השלוחים, התורמים והבוגרים — בלי מחזור ובלי מעבר שנתי.
+var CLS_NO_CYCLE = { s: true, t: true, d: true };
 // שכר ברירת המחדל לפי שיעור — מפתח ב-sl_settings; שיעור שאינו כאן — default_tuition.
 var CLS_TUITION_KEY = { s: 'default_tuition_s' };
 // בלי שכר חודשי — התשלומים נכנסים לנגבה ולא ליעד, ואינם תלמיד ב«פעילים».
-var CLS_NO_TUITION = { d: true };
+var CLS_NO_TUITION = { t: true, d: true };
 var CLS_CYCLE_ADD = { g: 0, b: 1, a: 2 };
 var MSG_YEAR_UNSET = 'שנת הלימודים לא נקבעה — המעבר השנתי אינו זמין';
 var MSG_YEAR_ROLL_DONE = 'מעבר שנתי הושלם — ';
@@ -189,7 +192,7 @@ var TTL_TXN_EDIT = 'עריכת תשלום — ';
 var MSG_STUDENT_ADDED = 'תלמיד נוסף';
 var MSG_TXN_SAVED = 'תשלום נשמר';
 
-export { MSG_ADD_METHOD, MSG_METHOD_LABEL, MSG_STUDENTS_MANAGE, MSG_STUDENTS_UPDATED, MSG_VALUE_REQUIRED, MSG_YEAR_ROLL_TITLE, CLS_CYCLE_ADD, CLS_LIST, CLS_NO_CYCLE, CLS_NO_TUITION, CLS_NAME, CLS_PICK, CLS_TUITION_KEY, CREDIT_METHOD, DEBT_METHOD, CREDIT_METHOD_OLD, DEBT_METHOD_OLD, BAL_CREDIT_IN, BAL_DEBT_IN, BAL_DEBT_OUT, BAL_CREDIT_OUT, BAL_CREDIT, BAL_DEBT, BAL_SPREAD, BAL_MOVED, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, MSG_DEBT_ITEM_LOCKED, KV_TABLE, LK_METHOD, MSG_CLS_REQUIRED, MSG_YEAR_ROLL_DONE, MSG_YEAR_UNSET, MSG_ADD_STUDENT, MSG_CHANGE_NOT_SAVED,
+export { MSG_ADD_METHOD, MSG_METHOD_LABEL, MSG_STUDENTS_MANAGE, MSG_STUDENTS_UPDATED, MSG_VALUE_REQUIRED, MSG_YEAR_ROLL_TITLE, CLS_CYCLE_ADD, CLS_DONOR, CLS_LIST, MSG_ADD_DONOR, MSG_DONOR_ADDED, MSG_DONOR_EDIT, MSG_DONOR_YEAR, CLS_NO_CYCLE, CLS_NO_TUITION, CLS_NAME, CLS_PICK, CLS_TUITION_KEY, CREDIT_METHOD, DEBT_METHOD, CREDIT_METHOD_OLD, DEBT_METHOD_OLD, BAL_CREDIT_IN, BAL_DEBT_IN, BAL_DEBT_OUT, BAL_CREDIT_OUT, BAL_CREDIT, BAL_DEBT, BAL_SPREAD, BAL_MOVED, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, MSG_DEBT_ITEM_LOCKED, KV_TABLE, LK_METHOD, MSG_CLS_REQUIRED, MSG_YEAR_ROLL_DONE, MSG_YEAR_UNSET, MSG_ADD_STUDENT, MSG_CHANGE_NOT_SAVED,
          MSG_CREDIT_ITEM_LOCKED, MSG_DELETED_OK,
          MSG_DEL_ITEM_BODY, MSG_DEL_ITEM_TITLE, MSG_DEL_NOT_SAVED, MSG_DEL_STUDENT_ANON,
          MSG_DEL_STUDENT_POST, MSG_DEL_STUDENT_PRE,
