@@ -78,7 +78,7 @@ function screenDashHTML() {
   </div>
   <div class="card">
     <button type="button" class="card-hdr notes-hdr" id="dash-notes-btn" data-act="dash-notes-open" aria-expanded="false" aria-controls="dash-notes-box"><h3>טיוטת הערות</h3><span id="dash-notes-st" class="notes-st"></span>${icon('down')}</button>
-    <div class="card-body" id="dash-notes-box" hidden>${richHTML('dash-notes','',{cls:'notes-ta',ph:'הערות, משימות ותזכורות',label:'טיוטת הערות',attrs:'data-inp="dash-notes" data-chg="dash-notes"'})}</div>
+    <div class="card-body" id="dash-notes-box" hidden><div class="notes-bar"><button type="button" class="rich-cmd" data-rich-cmd="bold" data-rich-for="dash-notes" title="הדגשה (Ctrl+B)" aria-label="הדגשה"><b>B</b></button><button type="button" class="rich-cmd" data-rich-cmd="underline" data-rich-for="dash-notes" title="קו תחתון (Ctrl+U)" aria-label="קו תחתון"><u>U</u></button></div>${richHTML('dash-notes','',{bar:false,cls:'notes-ta',ph:'הערות, משימות ותזכורות',label:'טיוטת הערות',attrs:'data-inp="dash-notes" data-chg="dash-notes"'})}</div>
   </div>
   <div class="card">
     <div class="card-hdr">
@@ -92,13 +92,7 @@ function screenDashHTML() {
       </div>
     </div>
     <table class="tbl msum" id="dash-sum"></table>
-    <button type="button" class="dash-fold" id="dash-fold" data-act="dash-fold" aria-expanded="false" aria-controls="dash-det"><span>פירוט לפי תלמיד · <b id="dash-fold-n"></b></span>${icon('down')}</button>
-    <div class="dash-scroll" id="dash-det" hidden>
-      <table class="tbl pivot">
-        <thead id="dash-thead"></thead>
-        <tbody id="dash-tbody" class="det"></tbody>
-      </table>
-    </div>
+    <div class="dash-fold"><button type="button" class="btn" data-act="dash-fold" aria-haspopup="dialog">${icon('student')}<span>פירוט לפי תלמיד · <b id="dash-fold-n"></b></span></button></div>
   </div>
   <div class="card">
     <div class="card-hdr"><h3>גרף גביה חודשי</h3></div>
@@ -108,10 +102,10 @@ function screenDashHTML() {
 `;
 }
 
-// הסיכום — שורה לכל חודש; והפירוט לפי תלמיד סגור בכל כניסה: הכפתור פותח מתחתיו את הטבלה, נשאר במקומו והדף אינו זז.
+// הפירוט לפי תלמיד — בחלון צף; נבנה בכל ציור, וחלון פתוח מתעדכן איתו.
+var detTbl='';
 function dashFold(){
-  var b=document.getElementById('dash-fold'),t=document.getElementById('dash-det'),open=t.hidden;
-  t.hidden=!open;b.setAttribute('aria-expanded',String(open));
+  openModal('פירוט לפי תלמיד · '+acadYearHeb(S.DASH_YEAR),'<div class="dash-scroll"><table class="tbl pivot" id="dash-det">'+detTbl+'</table></div>','',icon('student'));
 }
 
 // מעבר בין השנים — כמו כניסה: הטבעות והפסים מתמלאים מחדש.
@@ -230,7 +224,6 @@ function renderDash(){
     hdr+='<th class="num mo'+(acadMonthKey(S.DASH_YEAR,m)===curK?' now':'')+'" title="'+esc(monthLabel(S.DASH_YEAR,m))+'">'+MONTH_HE_SHORT[m]+'</th>';
   });
   hdr+='<th class="num tot">סה"כ</th></tr>';
-  document.getElementById('dash-thead').innerHTML=hdr;
 
   // שורה לכל תלמיד, קבוצה לכל שיעור, והסכומים לכל עמודה.
   function body(list){
@@ -261,20 +254,23 @@ function renderDash(){
   }
   document.getElementById('dash-fold-n').textContent=act.length;
   var main=body(act),colT=main.colT,grand=main.grand;
-  document.getElementById('dash-tbody').innerHTML=main.rows||'<tr><td class="stu">—</td><td class="num" colspan="13">אין תלמידים פעילים</td></tr>';
+  detTbl='<thead>'+hdr+'</thead><tbody class="det">'+(main.rows||'<tr><td class="stu">—</td><td class="num" colspan="13">אין תלמידים פעילים</td></tr>')+'</tbody>';
+  var det=document.getElementById('dash-det');if(det)det.innerHTML=detTbl;
 
   // נגבה ויעד מוצגים מעל האחוז — שני המספרים שמהם הוא נגזר.
   var tgt={},grandTgt=0;
   YEAR_MONTHS.forEach(function(m){tgt[m]=monthTarget(S.DASH_YEAR,m);grandTgt+=tgt[m];});
   // הסיכום — שורה לכל חודש: פס הנגבה מתוך היעד בצבע שלב ההתקדמות, האחוז, והסכומים באלפים (K) — הסכום המלא בריחוף.
+  // סולם אחד לכל הפסים: עד החודש הגבוה (ולא מעבר ל-200%), כך שקו היעד — 100% — באותו מקום בכולם, ורואים בכמה עברו אותו.
+  var top=Math.min(200,Math.max.apply(null,[100].concat(YEAR_MONTHS.map(function(m){return pctNum(colT[m]||0,tgt[m])||0;})))),goal='--g:'+(100/top*100).toFixed(2)+'%';
   function sumRow(cls,lab,g,t,n,ahead){
     var p=pctNum(g,t),no=p===null||(!g&&ahead),st=no?'':stageCls(p);
     return '<tr class="'+cls+(!g&&ahead?' ahead':'')+'" title="'+ofTargetTitle(g,t)+'"><th scope="row">'+lab+'</th>'+
-      '<td class="ms-b"><i class="'+st+'" style="--p:'+(no?0:Math.min(100,p))+'%"></i></td><td class="ms-g">'+(no?'':pctText(g,t))+'</td>'+
+      '<td class="ms-b"><i class="'+st+'" style="'+goal+';--p:'+((no?0:Math.min(top,p))/top*100).toFixed(2)+'%"><s></s>'+(!no&&p>100?'<em></em>':'')+'</i></td><td class="ms-g">'+(no?'':p>100?'<span class="ms-over">'+pctText(g,t)+'</span>':pctText(g,t))+'</td>'+
       '<td class="ms-g">'+(g?fmtK(g):'')+'</td><td>'+(t?fmtK(t):'')+'</td><td>'+(n||'')+'</td></tr>';
   }
   var yearCnt=S.STUDENTS.filter(function(s){return slHasTuition(s)&&YEAR_MONTHS.some(function(m){return studentInMonth(s,S.DASH_YEAR,m);});}).length;
-  var tf='<thead><tr><th>חודש</th><th class="ms-b"></th><th>אחוז</th><th>נגבה</th><th title="השכר שבכרטיס של כל תלמיד פעיל בחודש — השכר שנקבע">יעד</th><th title="מספר התלמידים הפעילים בחודש, לפי תקופות הפעילות; ובסה״כ — מי שהיה פעיל בשלב כלשהו בשנה">פעילים</th></tr></thead><tbody>'+
+  var tf='<thead><tr><th>חודש</th><th class="ms-b"><span class="ms-t" style="'+goal+'"><span>100%</span></span></th><th>אחוז</th><th>נגבה</th><th title="השכר שבכרטיס של כל תלמיד פעיל בחודש — השכר שנקבע">יעד</th><th title="מספר התלמידים הפעילים בחודש, לפי תקופות הפעילות; ובסה״כ — מי שהיה פעיל בשלב כלשהו בשנה">פעילים</th></tr></thead><tbody>'+
     YEAR_MONTHS.map(function(m){var k=acadMonthKey(S.DASH_YEAR,m);return sumRow(k===curK?'now':'',MONTH_HE_SHORT[m],colT[m]||0,tgt[m],countInMonth(S.DASH_YEAR,m),k>curK);}).join('')+
     sumRow('tot','סה״כ',grand,grandTgt,yearCnt,false)+'</tbody>';
   document.getElementById('dash-sum').innerHTML=tf;
