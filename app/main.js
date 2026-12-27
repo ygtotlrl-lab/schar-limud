@@ -23,7 +23,7 @@ import { scShare, deleteStudent, doYearTransition, openAddDonor, saveNewDonor, o
          renderScAnnual, renderStudentPanel,
          openStudentEdit, saveNewStudent, saveStudentSettings, scClsChanged, screenStudentHTML, studentArchiveToggle,
          studentBack, studentOpen, studentSearch, tpAddRow, tpRemoveRow } from './screens/student.js';
-import { deleteTxn, openTxnEdit, renderTxnLog, saveTxn, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnMethodPick,
+import { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, saveTxn, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnMethodPick,
          updateDropdowns } from './screens/txn.js';
 
 // ── החיווט ──
@@ -191,6 +191,10 @@ var DOM_ACTIONS = {
   'method-pick':           function (el) { txnMethodPick(el); },
   'txn-edit':    function (el) { openTxnEdit(el.getAttribute('data-id')); },
   'txn-edit-save': function (el) { saveTxnEdit(el.getAttribute('data-id')); },
+  'txn-edit-close':        function () { txnEditClose(); },
+  'txn-arch':              function () { txnArchOpen(); },
+  'txn-arch-prev':         function () { txnArchGo(-1); },
+  'txn-arch-next':         function () { txnArchGo(1); },
   'txn-log-more':          function () { txnLogMore(); },
   'txn-log-less':          function () { txnLogLess(); },
   'student-del': function () { deleteStudent(); },

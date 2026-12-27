@@ -190,14 +190,22 @@ function lineHTML(rows){
   var pts=[];rows.forEach(function(r,i){if(r.on)pts.push([x(i),y(r.p),r]);});
   if(!pts.length)return '<p class="empty">עדיין אין גבייה בשנה זו</p>';
   function path(l){return l.map(function(q,i){if(!i)return 'M'+q[0]+' '+q[1];var o=l[i-1],m=(q[0]+o[0])/2;return 'C'+m+' '+o[1]+' '+m+' '+q[1]+' '+q[0]+' '+q[1];}).join('');}
-  var done=pts.filter(function(q){return !q[2].ahead;}),next=pts.slice(Math.max(0,done.length-1)),d=done.length?path(done):'';
-  return '<div class="lc" role="img" aria-label="אחוז הגבייה החודשי מול יעד הגבייה"><div class="lc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+  var done=pts.filter(function(q){return !q[2].ahead;}),next=pts.filter(function(q){return q[2].ahead;}),d=done.length?path(done):'';
+  return '<div class="lc" role="img" aria-label="אחוז הגבייה החודשי מול יעד הגבייה"><i class="lc-goal" style="--y:'+y(COLLECT_GOAL)/100+'"><small>יעד '+COLLECT_GOAL+'%</small></i><div class="lc-scroll"><div class="lc-in"><div class="lc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
     (done.length>1?'<path class="lc-area" d="'+d+'L'+done[done.length-1][0]+' 100L'+done[0][0]+' 100Z"/><path class="lc-line" d="'+d+'"/>':'')+
     (next.length>1?'<path class="lc-next" d="'+path(next)+'"/>':'')+'</svg>'+
-    '<i class="lc-goal" style="top:'+y(COLLECT_GOAL)+'%"><small>יעד '+COLLECT_GOAL+'%</small></i>'+
     // הכיתוב מעל הנקודה; ובשפל שבקו — מתחתיה, כדי שהקו לא יעבור עליו.
     pts.map(function(q,i){var r=q[2],a=pts[i-1],b=pts[i+1],low=q[1]<75&&(!a||a[1]<q[1])&&(!b||b[1]<q[1]);return '<span class="lc-pt '+stageCls(r.p)+(r.ahead?' ahead':'')+(low?' low':'')+'" style="left:'+q[0]+'%;top:'+q[1]+'%" title="'+esc(r.txt)+'"><b>'+r.pct+'</b><small>'+r.sum+'</small></span>';}).join('')+'</div>'+
-    '<div class="lc-x">'+rows.map(function(r){return '<span'+(r.now?' class="now"':'')+'>'+r.lab+'</span>';}).join('')+'</div></div>';
+    '<div class="lc-x">'+rows.map(function(r){return '<span'+(r.now?' class="now"':'')+'>'+r.lab+'</span>';}).join('')+'</div></div></div></div>';
+}
+// בטלפון — חצי שנה ברוחב המסך, והשאר בגרירה: נפתח בחצי שבו החודש הנוכחי, וציור חוזר אינו מזיז; הקצה שיש מעבר לו עוד חודשים — מתעמעם.
+var lcYear=null;
+function lcScroll(ch,keep){
+  var sc=ch.querySelector('.lc-scroll');lcYear=S.DASH_YEAR;if(!sc)return;
+  var now=[].indexOf.call(ch.querySelectorAll('.lc-x span'),ch.querySelector('.lc-x .now'));
+  sc.scrollLeft=keep!==null?keep:now>5?-sc.scrollWidth:0;
+  function edge(){var at=-sc.scrollLeft,max=sc.scrollWidth-sc.clientWidth;sc.classList.toggle('more-s',at>4);sc.classList.toggle('more-e',at<max-4);}
+  sc.addEventListener('scroll',edge,{passive:true});new ResizeObserver(edge).observe(sc);
 }
 function stageCls(p){return p<25?'st-1':p<50?'st-2':p<90?'st-3':'st-4';}
 
@@ -331,11 +339,13 @@ function renderDash(){
   });
 
   // הגרף — אחוז הגבייה של כל חודש.
-  document.getElementById('dash-chart').innerHTML=lineHTML(YEAR_MONTHS.map(function(m){
+  var ch=document.getElementById('dash-chart'),sc=ch.querySelector('.lc-scroll'),keep=sc&&lcYear===S.DASH_YEAR?sc.scrollLeft:null;
+  ch.innerHTML=lineHTML(YEAR_MONTHS.map(function(m){
     var v=colT[m]||0,t=tgt[m]||0,k=acadMonthKey(S.DASH_YEAR,m);
     return {lab:MONTH_HE_SHORT[m],p:t>0?v/t*100:0,on:t>0&&(v>0||k<=curK),ahead:k>curK,now:k===curK,pct:pctText(v,t),sum:v?fmtK(v):'',
             txt:monthLabel(S.DASH_YEAR,m)+': '+pctText(v,t)+' — נגבה '+fmt(v)+' מתוך יעד '+fmt(t)};
   }));
+  lcScroll(ch,keep);
   renderDashNotes();
 }
 

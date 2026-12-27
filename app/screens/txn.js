@@ -10,7 +10,7 @@ import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_M
 import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
-import { acadYearOf, hasCreditItem, hasDebtItem, isCreditTxn, isCreditValue, isDebtTxn, isDebtValue, pendTxnTag, pendingCid, releaseCid,
+import { acadYearHeb, acadYearOf, hasCreditItem, hasDebtItem, isCreditTxn, isCreditValue, isDebtTxn, isDebtValue, pendTxnTag, pendingCid, releaseCid,
          slLocalWrite, slLookups, slSortTxns, studentInMonth, studentTuition } from '../domain.js';
 
 function screenTxnHTML() {
@@ -124,10 +124,39 @@ async function saveTxn(){
   return true;
 }
 
-// היומן בשלוש דרגות: חמש האחרונות · ▾ עד תחילת שנת הלימודים · ארכיון — הכל. הסינון לפני החיתוך.
+// היומן — חמש התנועות האחרונות, ו«תנועות נוספות» עד תחילת שנת הלימודים; השנים הקודמות — בחלון הארכיון. הסינון לפני החיתוך.
 var TXN_LOG_FIRST=5;
-function txnLogMore(){S.TXN_LOG_LEVEL=Math.min(2,(S.TXN_LOG_LEVEL||0)+1);renderTxnLog();}
-function txnLogLess(){S.TXN_LOG_LEVEL=0;renderTxnLog();}
+function txnLogMore(){S.TXN_LOG_ALL=true;renderTxnLog();}
+function txnLogLess(){S.TXN_LOG_ALL=false;renderTxnLog();}
+function txnLogRows(){
+  var fid=comboValue('txn-filter'),all=slSortTxns(S.TRANSACTIONS,true);
+  return fid?all.filter(function(t){return idEq(t.student_client_id,fid);}):all;
+}
+
+// ארכיון התשלומים — חלון, שנה בכל פעם; החיצים עוברים בין השנים שיש בהן תשלומים, מהאחרונה שהסתיימה. נפתח בסינון שביומן.
+var archYear=null;
+function txnArchYears(){
+  var cy=acadYearOf(dayToday()),ys=[];
+  txnLogRows().forEach(function(t){var y=t.txn_date?acadYearOf(t.txn_date):cy;if(y<cy&&ys.indexOf(y)<0)ys.push(y);});
+  return ys.sort(function(a,b){return a-b;});
+}
+function txnArchOpen(back){
+  if(!back)archYear=null;
+  openModal('ארכיון תשלומים','<div id="txn-arch"></div>','',icon('archive'));txnArchPaint();
+}
+function txnArchGo(d){var ys=txnArchYears(),i=ys.indexOf(archYear)+d;if(ys[i]!==undefined)archYear=ys[i];txnArchPaint();document.getElementById('modal-body').scrollTop=0;}
+function txnArchPaint(){
+  var box=document.getElementById('txn-arch');if(!box)return;
+  var ys=txnArchYears(),i=ys.indexOf(archYear);
+  if(i<0){i=ys.length-1;archYear=i<0?null:ys[i];}
+  if(i<0){box.innerHTML='<div class="empty">אין תשלומים</div>';return;}
+  var rows=txnLogRows().filter(function(t){return t.txn_date&&acadYearOf(t.txn_date)===archYear;});
+  box.innerHTML='<div class="ta-nav"><div class="year-nav">'
+    +'<button class="btn sm out ic" data-act="txn-arch-prev" title="שנה קודמת" aria-label="שנה קודמת"'+(i===0?' disabled':'')+'>'+icon('prev')+'</button>'
+    +'<span class="year-label">'+esc(acadYearHeb(archYear))+'</span>'
+    +'<button class="btn sm out ic" data-act="txn-arch-next" title="שנה הבאה" aria-label="שנה הבאה"'+(i===ys.length-1?' disabled':'')+'>'+icon('next')+'</button></div></div>'
+    +txnListHTML(rows,true);
+}
 
 // אייקון לאמצעי התשלום — לפי מילה בשם, כי הרשימה נערכת בהגדרות (כמו בגיוס).
 // האייקון של אמצעי — הזיכוי מיתרה ב-repeat, והחוב שעבר — בחצים ההפוכים (repeatBack), ושאר האמצעים לפי השם; אחד לבורר ולקבלה.
@@ -148,31 +177,33 @@ function txnListHTML(txns,withName){
 }
 
 function renderTxnLog(){
-  var fid=comboValue('txn-filter'),lvl=S.TXN_LOG_LEVEL||0,cy=acadYearOf(dayToday());
-  var all=slSortTxns(S.TRANSACTIONS, true);
-  if(fid)all=all.filter(function(t){return idEq(t.student_client_id, fid);});
+  var cy=acadYearOf(dayToday()),all=txnLogRows();
   var year=all.filter(function(t){return t.txn_date&&acadYearOf(t.txn_date)>=cy;});
-  var txns=lvl>=2?all:lvl===1?year:all.slice(0,TXN_LOG_FIRST);
-  var more='';
-  if(lvl===0&&year.length>txns.length)more='<button class="txn-more" data-act="txn-log-more">'+icon('down')+'עוד '+(year.length-txns.length)+' — עד תחילת השנה</button>';
-  else if(lvl<2&&all.length>txns.length)more='<button class="txn-more" data-act="txn-log-more">'+icon('archive')+'ארכיון — שנים קודמות ('+(all.length-txns.length)+')</button>';
-  if(lvl>0)more+='<button class="txn-more txn-less" data-act="txn-log-less">'+icon('up')+'צמצם</button>';
+  var txns=S.TXN_LOG_ALL?year:year.slice(0,TXN_LOG_FIRST),more='';
+  if(year.length>TXN_LOG_FIRST)more=S.TXN_LOG_ALL?'<button class="txn-more" data-act="txn-log-less">'+icon('up')+'תנועות אחרונות בלבד</button>'
+    :'<button class="txn-more" data-act="txn-log-more">'+icon('down')+'תנועות נוספות</button>';
+  if(txnArchYears().length)more+='<button class="txn-more txn-less" data-act="txn-arch" aria-haspopup="dialog">'+icon('archive')+'ארכיון תשלומים</button>';
   document.getElementById('txn-log').innerHTML=(txnListHTML(txns,true)||'<div class="empty">אין תשלומים</div>')+more;
+  txnArchPaint();
 }
 
 // עריכת תנועה למפרע — תאריך · סכום · אמצעי · הערה, באותה שורה (אותו client_id); והמחיקה — מכאן.
 function txnById(key){return (MIRROR.sl_transactions||[]).filter(function(x){return idEq(x.client_id,key)&&!x.deleted;})[0];}
+// עריכה שנפתחה מהארכיון — חוזרת אליו, לאותה שנה.
+var editArch=false;
+function txnEditClose(){closeModal();if(editArch){editArch=false;txnArchOpen(true);}}
 function openTxnEdit(key){
   var t=txnById(key);if(!t){toast(MSG_PAY_MISSING, null, 'warn');return;}
   var st=S.STUDENTS.find(function(s){return idEq(s.client_id,t.student_client_id);});
   var cur=isCreditTxn(t)?CREDIT_METHOD:isDebtTxn(t)?DEBT_METHOD:(t.payment_method||'');
+  editArch=!!document.getElementById('txn-arch');
   var body='<div data-ks><div class="frm-2">'
     +'<div class="frm-row"><label for="te-amount">סכום</label><input id="te-amount" type="text" inputmode="decimal" data-amt value="'+esc(t.amount)+'"></div>'
     +'<div class="frm-row"><label for="te-date">תאריך</label><input id="te-date" type="date" value="'+esc(t.txn_date||'')+'"></div></div>'
     +'<div class="frm-row"><span class="frm-lbl" id="te-method-lbl">אמצעי תשלום</span><input id="te-method" type="hidden" value="'+esc(cur)+'">'
     +methodGrid('te-method',cur)+'</div>'
     +'<div class="frm-row frm-row-last"><label for="te-note">הערה</label><input id="te-note" type="text" value="'+esc(t.note||'')+'" placeholder="הערה (לא חובה)"></div></div>';
-  var foot='<button class="btn out" data-act="modal-close">ביטול</button>'
+  var foot='<button class="btn out" data-act="txn-edit-close">ביטול</button>'
     +'<button class="btn danger" data-act="txn-del" data-id="'+esc(t.client_id)+'">מחיקה</button>'
     +'<button class="btn" data-act="txn-edit-save" data-id="'+esc(t.client_id)+'" data-ksave>' + icon('save') + 'שמירה</button>';
   openModal(TTL_TXN_EDIT+(st?st.name:''),body,foot);
@@ -185,7 +216,7 @@ function saveTxnEdit(key){
   var row=Object.assign({},t,{txn_date:date,amount:amount,payment_method:method||null,note:note||null});
   // כשל כתיבה מקומית עוצר כאן ברעש — בכסף אסור להציג «נשמר» על משהו שלא נכתב.
   if(!slLocalWrite('sl_transactions',row)){toast(MSG_PAY_SAVE_FAIL,5000, 'bad');return;}
-  closeModal();shell.refreshUI();
+  shell.refreshUI();txnEditClose();
   toast(navigator.onLine?MSG_PAY_EDITED:MSG_SAVED_LOCAL,4000, 'good');
   schedulePush();
 }
@@ -196,9 +227,9 @@ function deleteTxn(key){ask(MSG_DELETE,MSG_DEL_TXN_BODY,MSG_DELETE, null, null, 
   if(!t){toast(MSG_PAY_MISSING, null, 'warn');return;}
   var row=tombKill(Object.assign({},t));
   if(!slLocalWrite('sl_transactions',row,row.updated_at)){toast(MSG_DEL_NOT_SAVED,5000, 'bad');return;}
-  closeModal();shell.refreshUI();
+  shell.refreshUI();txnEditClose();
   toast(navigator.onLine?MSG_PAY_DELETED:MSG_SAVED_LOCAL,4000, 'good');
   schedulePush();
 });}
 
-export { deleteTxn, openTxnEdit, renderTxnLog, saveTxn, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnListHTML, txnMethodPick, updateDropdowns };
+export { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, saveTxn, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnListHTML, txnMethodPick, updateDropdowns };

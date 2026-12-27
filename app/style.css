@@ -341,7 +341,11 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .lc-line{stroke:var(--brand-fill);stroke-width:3}
 .lc-plot .lc-area{fill:var(--brand-fill);opacity:.1}
 .lc-next{stroke:var(--text-3);stroke-width:2;stroke-dasharray:2 6;opacity:.6}
-.lc-goal{position:absolute;inset-inline:0;border-top:1.5px dashed var(--text-3);opacity:.75}
+.lc{position:relative}
+.lc-scroll{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;--f0:0px;--f1:0px;mask-image:linear-gradient(to left,transparent,#000 var(--f0),#000 calc(100% - var(--f1)),transparent)}
+.lc-scroll::-webkit-scrollbar{display:none}
+.lc-scroll.more-s{--f0:28px}.lc-scroll.more-e{--f1:28px}
+.lc-goal{position:absolute;top:calc(38px + var(--y)*170px);inset-inline:0;border-top:1.5px dashed var(--text-3);opacity:.75}
 .lc-goal small{position:absolute;inset-inline-end:0;bottom:2px;font-style:normal;font-size:11px;color:var(--text-2)}
 .lc-pt{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--c,var(--card));border:2.5px solid var(--brand-ink)}
 .lc-pt b,.lc-pt small{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;line-height:1.1;text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 3px var(--card)}
@@ -351,19 +355,13 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .lc-pt.ahead{border-color:var(--text-3);background:var(--card)}
 .lc-pt.ahead b{color:var(--text-2)}
 .lc-x{display:flex;border-top:1px solid var(--border);margin-top:var(--sp-2);padding-top:var(--sp-2);font-size:var(--fs-1);color:var(--text-2)}
-.lc-x span{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.lc-x span{scroll-snap-align:start;flex:1;min-width:0;text-align:center;white-space:nowrap}
 .lc-x .now{color:var(--brand-ink);font-weight:800}
 .lc-x .now::after{content:"";display:block;width:20px;height:3px;border-radius:3px;background:var(--brand-fill);margin:2px auto 0}
 /* ── תנועות ── */
 .txn-amt{font-weight:700;color:var(--ok)}
 /* «קבלה» — היומן ותשלומי הכרטיס, כמו בפלט הבנק (receiptHTML של הליבה); זיכוי מיתרה — מקווקו בכחול והסכום בכחול, וחוב שעבר — באדום. */
-.txn-log{padding-inline:var(--sp-7)}
-.rc{padding-block:var(--sp-5);border-bottom:0;gap:var(--sp-5)}
-.rc-date{width:48px;height:48px;border-radius:50%;background:var(--tile);justify-content:center;gap:1px}
-.rc-date b{font-size:16px;font-weight:600;color:var(--text)}
-.rc-date small{position:static;margin:0;font-size:11px;line-height:1;color:var(--text-2)}
-.rc-who b{font-weight:600;font-size:16px;line-height:1.3}.rc-who small{margin-top:2px;font-size:14px}
-.rc-amt{font-size:18px;font-weight:600}
+.txn-log{padding-inline:var(--sp-7);padding-bottom:var(--sp-7)}
 .rc.credit{--rc-dash:var(--credit)}
 .rc.credit .rc-amt,.rc.credit .rc-who small .ico{color:var(--credit)}
 .rc.debt{--rc-dash:var(--bad)}
@@ -407,6 +405,9 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .txn-more{display:block;width:100%;min-height:48px;margin-top:var(--sp-4);background:var(--brand-soft);border:0;border-radius:9999px;padding:11px 24px;font-family:Heebo;font-size:16px;font-weight:600;color:var(--brand-ink);cursor:pointer}
 .txn-more:focus-visible{outline:2px solid var(--brand-fill);outline-offset:2px}
 .txn-less{background:var(--card-2);color:var(--text)}
+/* ארכיון התשלומים — חלון; הניווט בין השנים נשאר בראשו בגלילה */
+.ta-nav{position:sticky;top:0;z-index:1;display:flex;justify-content:center;background:var(--card);padding-bottom:var(--sp-4)}
+.ta-nav .btn:disabled{opacity:.35}
 /* תפריט הניהול והמעבר השנתי — כמו בהנהלה */
 .admin-list{display:flex;flex-direction:column}
 .admin-item{display:flex;align-items:center;gap:var(--sp-6);width:100%;background:var(--card);border:none;border-bottom:1px solid var(--card-2);cursor:pointer;font-family:Heebo;font-size:var(--fs-4);font-weight:600;padding:var(--sp-5) var(--sp-2);text-align:right}
@@ -570,3 +571,4 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 
 /* שדה סכום (data-amt, בליבה) — הריווח ל-₪ שבקצה השדה גובר על ריווח השדות של האפליקציה */
 input[data-amt]{padding-inline-end:2.2em}
+@media (max-width:639px){.lc-in{width:200%}}
