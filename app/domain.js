@@ -104,6 +104,18 @@ function slSortTxns(list, desc) {
   });
 }
 
+// תנועות לפי הרישום — האחרונה שנרשמה ראשונה; מה שנרשם בבת אחת (אותה חותמת) — לפי שם התלמיד, א״ב, ולאותו תלמיד — לפי התאריך.
+// שורה שטרם עלתה לענן אין לה created_at — היא החדשה, לפי חותמת המכשיר.
+function slSortTxnsLogged(list) {
+  var nm = {};
+  S.STUDENTS.forEach(function (s) { nm[s.client_id] = s.name || ''; });
+  function at(t) { return t.created_at ? Date.parse(t.created_at) : (+t.updated_at || 0); }
+  return list.slice().sort(function (a, b) {
+    return (at(b) - at(a)) || sortCompare(nm[a.student_client_id] || '', nm[b.student_client_id] || '') ||
+      sortCompare(String(a.txn_date || ''), String(b.txn_date || ''));
+  });
+}
+
 // פריטי הרשימות — בסדר הגרירה, ובשוויון לפי התווית.
 function slSortLookups(list) {
   return list.slice().sort(function (a, b) {
@@ -545,5 +557,5 @@ export { _slPushOf, acadMonthKey, acadYearHeb,
          pendingCid, PER, releaseCid, slApplyMirror, slHandledToggle, slKeyOf, slLookups,
          slLocalWrite, periodText, periodsProblem, slPeriods, slStudentGroups, cycleLabel, slArchiveGroups, slCycleFor, slCycleOf, slSchoolYear, slYearApply, slYearPlan,
          studentArchived,
-         studentTuition, slTuitionPeriods, monthKeyAdd, slSanitizeRows, slSendRows, slSortTxns, slSortYears,
+         studentTuition, slTuitionPeriods, monthKeyAdd, slSanitizeRows, slSendRows, slSortTxns, slSortTxnsLogged, slSortYears,
          studentCredit, studentHandled, studentInMonth, syncAll };

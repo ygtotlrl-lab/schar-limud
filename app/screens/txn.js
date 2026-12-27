@@ -11,7 +11,7 @@ import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
 import { acadYearHeb, acadYearOf, hasCreditItem, hasDebtItem, isCreditTxn, isCreditValue, isDebtTxn, isDebtValue, pendTxnTag, pendingCid, releaseCid,
-         slLocalWrite, slLookups, slSortTxns, studentInMonth, studentTuition } from '../domain.js';
+         slLocalWrite, slLookups, slSortTxns, slSortTxnsLogged, studentInMonth, studentTuition } from '../domain.js';
 
 function screenTxnHTML() {
   return `
@@ -124,7 +124,7 @@ async function saveTxn(){
   return true;
 }
 
-// היומן — חמש התנועות האחרונות, ו«תנועות נוספות» עד תחילת שנת הלימודים; השנים הקודמות — בחלון הארכיון. הסינון לפני החיתוך.
+// היומן — חמש התנועות האחרונות שנרשמו, ו«תנועות נוספות» עד תחילת שנת הלימודים; השנים הקודמות — בחלון הארכיון. הסינון לפני החיתוך.
 var TXN_LOG_FIRST=5;
 function txnLogMore(){S.TXN_LOG_ALL=true;renderTxnLog();}
 function txnLogLess(){S.TXN_LOG_ALL=false;renderTxnLog();}
@@ -177,7 +177,7 @@ function txnListHTML(txns,withName){
 }
 
 function renderTxnLog(){
-  var cy=acadYearOf(dayToday()),all=txnLogRows();
+  var cy=acadYearOf(dayToday()),all=slSortTxnsLogged(txnLogRows());
   var year=all.filter(function(t){return t.txn_date&&acadYearOf(t.txn_date)>=cy;});
   var txns=S.TXN_LOG_ALL?year:year.slice(0,TXN_LOG_FIRST),more='';
   if(year.length>TXN_LOG_FIRST)more=S.TXN_LOG_ALL?'<button class="txn-more" data-act="txn-log-less">'+icon('up')+'תנועות אחרונות בלבד</button>'

@@ -190,12 +190,14 @@ function lineHTML(rows){
   var pts=[];rows.forEach(function(r,i){if(r.on)pts.push([x(i),y(r.p),r]);});
   if(!pts.length)return '<p class="empty">עדיין אין גבייה בשנה זו</p>';
   function path(l){return l.map(function(q,i){if(!i)return 'M'+q[0]+' '+q[1];var o=l[i-1],m=(q[0]+o[0])/2;return 'C'+m+' '+o[1]+' '+m+' '+q[1]+' '+q[0]+' '+q[1];}).join('');}
-  var done=pts.filter(function(q){return !q[2].ahead;}),next=pts.filter(function(q){return q[2].ahead;}),d=done.length?path(done):'';
+  // מה שהתקבל, ומה שנרשם מראש לחודשים הבאים — באותו עיצוב, ובלי קו ביניהם: המעבר אינו ירידה בגבייה.
+  var seg=[pts.filter(function(q){return !q[2].ahead;}),pts.filter(function(q){return q[2].ahead;})].map(function(l){
+    if(l.length<2)return '';var d=path(l);
+    return '<path class="lc-area" d="'+d+'L'+l[l.length-1][0]+' 100L'+l[0][0]+' 100Z"/><path class="lc-line" d="'+d+'"/>';}).join('');
   return '<div class="lc" role="img" aria-label="אחוז הגבייה החודשי מול יעד הגבייה"><i class="lc-goal" style="--y:'+y(COLLECT_GOAL)/100+'"><small>יעד '+COLLECT_GOAL+'%</small></i><div class="lc-scroll"><div class="lc-in"><div class="lc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
-    (done.length>1?'<path class="lc-area" d="'+d+'L'+done[done.length-1][0]+' 100L'+done[0][0]+' 100Z"/><path class="lc-line" d="'+d+'"/>':'')+
-    (next.length>1?'<path class="lc-next" d="'+path(next)+'"/>':'')+'</svg>'+
+    seg+'</svg>'+
     // הכיתוב מעל הנקודה; ובשפל שבקו — מתחתיה, כדי שהקו לא יעבור עליו.
-    pts.map(function(q,i){var r=q[2],a=pts[i-1],b=pts[i+1],low=q[1]<75&&(!a||a[1]<q[1])&&(!b||b[1]<q[1]);return '<span class="lc-pt '+stageCls(r.p)+(r.ahead?' ahead':'')+(low?' low':'')+'" style="left:'+q[0]+'%;top:'+q[1]+'%" title="'+esc(r.txt)+'"><b>'+r.pct+'</b><small>'+r.sum+'</small></span>';}).join('')+'</div>'+
+    pts.map(function(q,i){var r=q[2],a=pts[i-1],b=pts[i+1],low=q[1]<75&&(!a||a[1]<q[1])&&(!b||b[1]<q[1]);return '<span class="lc-pt '+stageCls(r.p)+(low?' low':'')+'" style="left:'+q[0]+'%;top:'+q[1]+'%" title="'+esc(r.txt)+'"><b>'+r.pct+'</b><small>'+r.sum+'</small></span>';}).join('')+'</div>'+
     '<div class="lc-x">'+rows.map(function(r){return '<span'+(r.now?' class="now"':'')+'>'+r.lab+'</span>';}).join('')+'</div></div></div></div>';
 }
 // בטלפון — חצי שנה ברוחב המסך, והשאר בגרירה: נפתח בחצי שבו החודש הנוכחי, וציור חוזר אינו מזיז; הקצה שיש מעבר לו עוד חודשים — מתעמעם.
