@@ -96,13 +96,12 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .card-body{padding:var(--sp-3) var(--sp-7) var(--sp-7)}
 .notes-ta{width:100%;min-height:180px;box-sizing:border-box;border:1px solid var(--field);border-radius:10px;padding:var(--sp-5);font-family:Heebo;font-size:var(--fs-4);line-height:var(--lh-3);background:var(--card);color:var(--text);outline:none}
 .notes-ta:focus{border-color:var(--brand-ink);box-shadow:inset 0 0 0 1px var(--brand-ink)}
-/* טיוטת ההערות — סגורה, ונפתחת כלפי מטה בלחיצה על הכותרת; B ו-U ומצב השמירה — בשורת הכותרת, ליד החץ, כשהיא פתוחה */
+/* טיוטת ההערות — סגורה, ונפתחת כלפי מטה בלחיצה על הכותרת; B ו-U ומצב השמירה — בשורת הכותרת, ליד ה-✕, כשהיא פתוחה */
 .notes-hdr{flex-wrap:nowrap;padding-bottom:var(--sp-5)}
 .notes-tg,.notes-chev{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0}
 .notes-tg{flex:1;min-width:0;text-align:start;min-height:36px}
 .notes-chev{display:grid;place-items:center;width:36px;height:36px;margin-inline-end:-8px;color:var(--brand-ink)}
-.notes-chev .ico{transition:transform var(--dur-2)}
-.notes-hdr:has([aria-expanded=true]) .notes-chev .ico{transform:rotate(180deg)}
+.notes-hdr:has([aria-expanded=true]) .notes-chev .ico:first-child,.notes-hdr:has([aria-expanded=false]) .notes-chev .ico:last-child{display:none}
 .notes-st{font-size:14px;color:var(--text-3)}
 .notes-bar:not([hidden]){display:flex;gap:var(--sp-2)}
 .notes-bar .rich-cmd{width:36px;height:36px;border-radius:10px}
@@ -309,10 +308,12 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .tbl.msum th:first-child{text-align:right;padding-inline-start:var(--sp-7);width:17%;font-weight:600;color:var(--text)}
 .tbl.msum .ms-b{width:auto}.tbl.msum tr>:last-child{padding-inline-end:var(--sp-5)}
 .tbl.msum thead th{color:var(--text-2);font-size:var(--fs-2);font-weight:600}
-/* הפס — גלולה, כמו השורות שבהשוואה של Wise: הנגבה מתוך היעד בצבע השלב; וחודש שעבר את היעד — מלאה, ובתוכה כמה מעבר לו */
-.ms-b i{position:relative;display:block;height:22px;border-radius:22px;background:var(--track);overflow:hidden;font-style:normal}
-.ms-b s{position:absolute;inset-block:0;inset-inline-start:0;width:var(--p,0);border-radius:24px;background:var(--c)}
-.ms-b em{position:absolute;inset-block:0;left:10px;display:flex;align-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--on-accent);direction:ltr}
+/* הפס — הנגבה מתוך היעד בצבע השלב; וחודש שעבר את היעד — מלא, וכוכב זהב בקצהו השמאלי, שבו הפס נגמר */
+.ms-b i{position:relative;display:block;height:8px;border-radius:8px;background:var(--track);font-style:normal}
+.ms-b s{position:absolute;inset-block:0;inset-inline-start:0;width:var(--p,0);border-radius:8px;background:var(--c)}
+.ms-b em{position:absolute;top:50%;left:-7px;transform:translateY(-50%);display:flex;font-style:normal}
+.ms-b em .ico{width:26px;height:26px;fill:#ffc91a;stroke:var(--card);stroke-width:2.4;paint-order:stroke}
+.tbl.msum .now .ms-b em .ico{stroke:var(--tile)}
 .tbl.msum .ms-g{color:var(--text);font-weight:700}
 .tbl.msum .now>*{background:var(--tile)}.now .ms-b i{background:var(--hero-track)}.tbl.msum .now th{color:var(--brand-ink);font-weight:800}
 .tbl.msum .now>:first-child{border-radius:0 16px 16px 0}.tbl.msum .now>:last-child{border-radius:16px 0 0 16px}
