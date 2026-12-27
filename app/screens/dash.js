@@ -91,12 +91,12 @@ function screenDashHTML() {
         <button class="btn sm out ic" data-act="dash-next-year" title="שנה הבאה" aria-label="שנה הבאה">${icon('next')}</button>
       </div>
     </div>
-    <div class="dash-scroll">
+    <table class="tbl msum" id="dash-sum"></table>
+    <button type="button" class="dash-fold" id="dash-fold" data-act="dash-fold" aria-expanded="false" aria-controls="dash-det"><span>פירוט לפי תלמיד · <b id="dash-fold-n"></b></span>${icon('down')}</button>
+    <div class="dash-scroll" id="dash-det" hidden>
       <table class="tbl pivot">
         <thead id="dash-thead"></thead>
-        <tbody id="dash-sum" class="sum"></tbody>
-        <tbody><tr><td class="fold-c" colspan="14"><button type="button" class="dash-fold" id="dash-fold" data-act="dash-fold" aria-expanded="false" aria-controls="dash-tbody"><span>פירוט לפי תלמיד · <b id="dash-fold-n"></b></span>${icon('down')}</button></td></tr></tbody>
-        <tbody id="dash-tbody" class="det" hidden></tbody>
+        <tbody id="dash-tbody" class="det"></tbody>
       </table>
     </div>
   </div>
@@ -108,9 +108,9 @@ function screenDashHTML() {
 `;
 }
 
-// הטבלה סגורה בכל כניסה — שורות הסיכום למעלה, והכפתור שמתחתיהן פותח מתחתיו את פירוט התלמידים; הכפתור נשאר במקומו והדף אינו זז.
+// הסיכום — שורה לכל חודש; והפירוט לפי תלמיד סגור בכל כניסה: הכפתור פותח מתחתיו את הטבלה, נשאר במקומו והדף אינו זז.
 function dashFold(){
-  var b=document.getElementById('dash-fold'),t=document.getElementById('dash-tbody'),open=t.hidden;
+  var b=document.getElementById('dash-fold'),t=document.getElementById('dash-det'),open=t.hidden;
   t.hidden=!open;b.setAttribute('aria-expanded',String(open));
 }
 
@@ -266,16 +266,17 @@ function renderDash(){
   // נגבה ויעד מוצגים מעל האחוז — שני המספרים שמהם הוא נגזר.
   var tgt={},grandTgt=0;
   YEAR_MONTHS.forEach(function(m){tgt[m]=monthTarget(S.DASH_YEAR,m);grandTgt+=tgt[m];});
-  // הסיכום: האחוז במשבצת בצבע שלב ההתקדמות, ומתחתיו הנגבה והיעד באלפים (K) — הסכום המלא בריחוף; ה-₪ בשם השורה, פעם אחת.
-  function sumRow(cls,lab,title,cell,tot){return '<tr class="'+cls+'"><td class="stu"'+(title?' title="'+title+'"':'')+'>'+lab+'</td>'+YEAR_MONTHS.map(cell).join('')+tot+'</tr>';}
-  function amtTd(v,c){return '<td class="num'+(c||'')+'"'+(v?' title="₪'+fmt(v)+'"':'')+'>'+(v?fmtK(v):'')+'</td>';}
-  function pctTd(g,t,ahead,c){var n=pctNum(g,t);return '<td class="num'+(c||'')+'" title="'+ofTargetTitle(g,t)+'"><span class="hm pc '+(n===null||(!g&&ahead)?'':stageCls(n))+'">'+(!g&&ahead?'':pctText(g,t))+'</span></td>';}
+  // הסיכום — שורה לכל חודש: פס הנגבה מתוך היעד בצבע שלב ההתקדמות, האחוז, והסכומים באלפים (K) — הסכום המלא בריחוף.
+  function sumRow(cls,lab,g,t,n,ahead){
+    var p=pctNum(g,t),no=p===null||(!g&&ahead),st=no?'':stageCls(p);
+    return '<tr class="'+cls+(!g&&ahead?' ahead':'')+'" title="'+ofTargetTitle(g,t)+'"><th scope="row">'+lab+'</th>'+
+      '<td class="ms-b"><i class="'+st+'" style="--p:'+(no?0:Math.min(100,p))+'%"></i></td><td class="ms-g">'+(no?'':pctText(g,t))+'</td>'+
+      '<td class="ms-g">'+(g?fmtK(g):'')+'</td><td>'+(t?fmtK(t):'')+'</td><td>'+(n||'')+'</td></tr>';
+  }
   var yearCnt=S.STUDENTS.filter(function(s){return slHasTuition(s)&&YEAR_MONTHS.some(function(m){return studentInMonth(s,S.DASH_YEAR,m);});}).length;
-  var tf=sumRow('pct','אחוז גבייה','',function(m){return pctTd(colT[m]||0,tgt[m],acadMonthKey(S.DASH_YEAR,m)>curK);},pctTd(grand,grandTgt,false,' tot'))+
-    sumRow('got','נגבה <small>₪</small>','',function(m){return amtTd(colT[m]);},amtTd(grand,' tot'))+
-    sumRow('tgt','יעד <small>₪</small>','השכר שבכרטיס של כל תלמיד פעיל בחודש — השכר שנקבע',function(m){return amtTd(tgt[m]);},amtTd(grandTgt,' tot'))+
-    // בסה״כ — כמה תלמידים היו פעילים בשלב כלשהו בשנה, ולא סכום החודשים.
-    sumRow('act','תלמידים פעילים','מספר התלמידים הפעילים בחודש זה, לפי תקופות הפעילות',function(m){return '<td class="num">'+(countInMonth(S.DASH_YEAR,m)||'')+'</td>';},'<td class="num tot" title="תלמידים שהיו פעילים בשלב כלשהו בשנה זו">'+(yearCnt||'')+'</td>');
+  var tf='<thead><tr><th>חודש</th><th class="ms-b"></th><th>אחוז</th><th>נגבה</th><th title="השכר שבכרטיס של כל תלמיד פעיל בחודש — השכר שנקבע">יעד</th><th title="מספר התלמידים הפעילים בחודש, לפי תקופות הפעילות; ובסה״כ — מי שהיה פעיל בשלב כלשהו בשנה">פעילים</th></tr></thead><tbody>'+
+    YEAR_MONTHS.map(function(m){var k=acadMonthKey(S.DASH_YEAR,m);return sumRow(k===curK?'now':'',MONTH_HE_SHORT[m],colT[m]||0,tgt[m],countInMonth(S.DASH_YEAR,m),k>curK);}).join('')+
+    sumRow('tot','סה״כ',grand,grandTgt,yearCnt,false)+'</tbody>';
   document.getElementById('dash-sum').innerHTML=tf;
   // חוב שעבר משנה קודמת — תנועות בסעיף DEBT_METHOD בשנה המוצגת: מוסיף ליעד השנתי ולחובה שבטבעות.
   // ובמראה — מה שעבר מהשנה המוצגת לשנה הבאה: חוב יוצא מהחובה, ויתרת זכות יוצאת מהתשלומים (תנועות השנה הבאה).
