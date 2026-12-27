@@ -81,7 +81,7 @@ function screenDashHTML() {
       <button type="button" class="notes-tg" id="dash-notes-btn" data-act="dash-notes-open" aria-expanded="false" aria-controls="dash-notes-box"><h3>טיוטת הערות</h3></button>
       <span id="dash-notes-st" class="notes-st"></span>
       <span class="notes-bar" id="dash-notes-bar" hidden><button type="button" class="rich-cmd" data-rich-cmd="bold" data-rich-for="dash-notes" title="הדגשה (Ctrl+B)" aria-label="הדגשה"><b>B</b></button><button type="button" class="rich-cmd" data-rich-cmd="underline" data-rich-for="dash-notes" title="קו תחתון (Ctrl+U)" aria-label="קו תחתון"><u>U</u></button></span>
-      <button type="button" class="notes-chev" data-act="dash-notes-open" aria-label="פתיחה או סגירה של הטיוטה">${icon('down')}${icon('close')}</button>
+      <button type="button" class="notes-chev" data-act="dash-notes-open" aria-label="פתיחה או סגירה של הטיוטה">${icon('down')}</button>
     </div>
     <div class="card-body" id="dash-notes-box" hidden>${richHTML('dash-notes','',{bar:false,cls:'notes-ta',ph:'הערות, משימות ותזכורות',label:'טיוטת הערות',attrs:'data-inp="dash-notes" data-chg="dash-notes"'})}</div>
   </div>
