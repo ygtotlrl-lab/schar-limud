@@ -249,7 +249,7 @@ function renderDash(){
         // משבצת אחידה לכל תא: חודש שעוד לא הגיע, או בלי תשלום למי שאין לו שכר — ריקה; וחודש שהגיע ולא שולם בו — 0 באדום.
         if(!v){var ahead=acadMonthKey(S.DASH_YEAR,m)>curK,miss=!ahead&&defT>0;
           cellsHTML+='<td class="num mo"'+(miss?' title="לא שולם"':'')+'><span class="hm'+(miss?' none':'')+'">'+(miss?'0':'')+'</span></td>';return;}
-        // סכום מלא — ירוק; וסכום שמתחת לשכר ברירת המחדל של השיעור — ירוק בהיר: הנחה, תשלום חלקי, או חודש שלא הושלם.
+        // סכום מלא — ירוק; וסכום שמתחת לשכר ברירת המחדל של השיעור — צהוב: הנחה, תשלום חלקי, או חודש שלא הושלם.
         cellsHTML+='<td class="num mo"'+extra+'>'+'<span class="hm '+(v<defT?'part':'full')+'">'+fmt(v)+'</span></td>';
       });
       grand=Math.round((grand+tot)*100)/100;gSum=Math.round((gSum+tot)*100)/100;

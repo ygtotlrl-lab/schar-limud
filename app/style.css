@@ -20,7 +20,7 @@
   --bar:#d3e3dc;--bar-ink:#0b2e24;--bar-ink-2:#3e5a50;--bar-pill:var(--brand-fill);
   /* השורה הקטנה שמעל שם המסך, וקו «טופלו החודש». */
   /* פס «בפועל / צפי» — זהב, וירוק כשהושג (כמו בתכנית שבגיוס) */
-  --gold:#b7871b}
+  --gold:#b7871b;--amber:#f5c22b}
 
 /* ── הערכה הכהה ── */
 @media (prefers-color-scheme:dark){
@@ -33,7 +33,7 @@
       --text:#e6f0ec; --text-2:#bcd0c8; --text-3:#8fa69d;
       --border:#22362f;
       --bar:#182a24; --bar-ink:#e6f0ec; --bar-ink-2:#a9c0b7;
-      --gold:#e0b04a;
+      --gold:#e0b04a;--amber:#e0b04a;
       --brand-fill:#2b6b57; --brand-ink:#8fc7b3; --brand-soft:#1c3a31; --brand-line:#3d6b5c;
       --ok:#6fcfa6; --ok-soft:#12251f;
       --warn:#fbbf24; --warn-soft:#2c2213;
@@ -278,7 +278,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 
 /* ── מסכים ── */
 /* ── דשבורד ── */
-/* הלוח השנתי — מפת צבע: כל תא במשבצת אחידה ורק הגוון משתנה — שולם מלא ירוק, פחות מהמלא ירוק בהיר, חודש שהגיע ולא שולם 0 באדום, ושעוד לא הגיע ריקה.
+/* הלוח השנתי — מפת צבע: כל תא במשבצת אחידה ורק הגוון משתנה — שולם מלא ירוק, פחות מהמלא צהוב, חודש שהגיע ולא שולם 0 באדום, ושעוד לא הגיע ריקה.
    עמודת השם דביקה בימין (RTL) והחודשים נגללים לרוחב. */
 .dash-scroll{container-type:inline-size;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tbl.pivot td,.tbl.pivot th{white-space:nowrap;height:42px;padding:var(--sp-1) var(--sp-2);border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
@@ -294,7 +294,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 /* משבצת אחידה לכל תא — רק הגוון משתנה */
 .tbl.pivot .det tr:not(.grp) td{border-bottom:0}.tbl.pivot .det td.mo{padding:3px;height:auto}
 .hm{display:grid;place-items:center;height:34px;padding-inline:4px;border-radius:7px;font-weight:600;color:var(--text);background:var(--card-2)}
-.hm.full{background:color-mix(in srgb,var(--ok) 30%,var(--card))}.hm.part{background:color-mix(in srgb,var(--ok) 11%,var(--card))}
+.hm.full{background:color-mix(in srgb,var(--ok) 30%,var(--card))}.hm.part{background:color-mix(in srgb,var(--amber) 38%,var(--card))}
 .hm.none{background:color-mix(in srgb,var(--bad) 13%,var(--card));color:var(--bad)}.hm.out{background:none}
 .tbl.pivot td.tot,.tbl.pivot th.tot{font-weight:800;color:var(--brand-ink)}
 /* הסיכום — שורה לכל חודש: פס, אחוז, נגבה, יעד ופעילים */
