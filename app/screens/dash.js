@@ -75,7 +75,7 @@ function screenDashHTML() {
   </div>
   <div class="kpi-cards">${kpiCardHTML('students',[2,6,4])}${kpiCardHTML('due',[3,7,5])}
     <button type="button" class="kpi-card kpi-disc" id="dk-dcard" data-act="disc-list" aria-label="רשימת ההנחות"><span class="kpi-card-h"><span>הנחות</span></span>
-      <span class="ring"><b id="dk-disc">—</b></span><span class="kpi-l">מתוך יעד ${DISCOUNT_GOAL}%</span><i></i></button>
+      <span class="ring"><b id="dk-disc">—</b></span><span class="kpi-l">מתוך יעד של ${DISCOUNT_GOAL}%</span><i></i></button>
   </div>
   <div class="card">
     <div class="card-hdr">

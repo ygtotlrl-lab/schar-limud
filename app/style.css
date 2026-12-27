@@ -4,7 +4,7 @@
 :root{
   /* מרחק הטוסט מתחתית המסך — מעל סרגל הלשוניות התחתון הקבוע; טוסט שיושב מתחתיו אינו נראה. */
   --toast-bottom:calc(var(--tabbar-h) + var(--sp-6) + env(safe-area-inset-bottom));
-  --col:800px;
+  --col:1100px;
   /* השוליים מקצות המסך — לרשימה, לכרטיסים ולשורת הניווט הצפה כאחד */
   --gutter:var(--sp-7);
   /* המיפוי של --brand הוא לצבע הזהות, הירוק הכהה של שורת המערכת ושל דיו האייקון — הירוק הבהיר שעל הכפתורים הוא --brand-soft.
@@ -463,8 +463,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 /* ── נקודות שבירה ──
    בחלון רחב העמודה מתרחבת — המסכים כאן טבלאות, ורוחב קצוב מקפל את שורת התנועה לשתיים.
    הסרגל התחתון מתרחב איתה — הוא נמדד לרוחב העמודה ולא לרוחב החלון. 
-   360 · 900 — אין שינוי: הפריסה הבסיסית היא של הטלפון, והעמודה מתרחבת רק במסך רחב. */
-@media (min-width:1200px){:root{--col:1100px}}
+   הרוחב — אחד לכל המסכים, כמו בהנהלה (--col): מתחתיו העמודה ממלאת את המסך, ומעליו היא במרכז. */
 /* מ-1200px — כמו בהנהלה: הפס העליון לכל רוחב הדף, ושורת הניווט בתוכו — שם המסך · הלשוניות · הסמל;
    הלשונית — אייקון ותווית בשורה, והפעילה כולה ברך הזהות; והתוכן — בעמודה שבמרכז, בלי מקום לשורה התחתונה */
 @media (min-width:1200px){
@@ -475,9 +474,6 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
   .tab-btn .ti{width:auto;height:auto;background:none!important}
   .tab-btn.active{background:var(--brand-soft)}
   #view{max-width:var(--col);margin:0 auto}
-  /* לוח הבקרה — על כל רוחב הדף; שאר הלשוניות — בעמודה שבמרכז, כמו בהנהלה */
-  #view:has(#panel-dash.active){max-width:none}
-  #panel-dash{padding-inline:var(--sp-7)}
   .panel{padding-bottom:var(--sp-7)}
 }
 @media (min-width:640px){
