@@ -178,8 +178,8 @@ function monthTarget(year,m){
 
 // יעד הגבייה — 90%: הקו בגרף, וממנו הטבעת ירוקה.
 var COLLECT_GOAL=90;
-// סכום מקוצר לעמודה צרה — 93,806 ⟵ 93.8K.
-function fmtK(v){return v>=1000?String(Math.round(v/100)/10).replace(/\.0$/,'')+'K':String(Math.round(v));}
+// סכום מקוצר לעמודה צרה — 93,806 ⟵ 93.8K, ומיליון ומעלה — 1.18M.
+function fmtK(v){return v>=1e6?(v/1e6).toFixed(2)+'M':v>=1000?String(Math.round(v/100)/10).replace(/\.0$/,'')+'K':String(Math.round(v));}
 
 function pctNum(got,target){return target>0?Math.round(got/target*100):null;}
 
@@ -215,7 +215,6 @@ function paintRing(ringId,txtId,pn,title,aria){
   rg.title=title;rg.setAttribute('aria-label',aria+' '+txt);rg.setAttribute('role','img');
 }
 
-function pctClass(got,target){var p=pctNum(got,target);return p===null?'':p>=90?'amt-ok':p>=60?'amt-warn':'amt-bad';}
 
 function ofTargetTitle(got,target){return 'נגבה ‎'+fmt(got)+'‎ מתוך יעד ‎'+fmt(target)+'‎';}
 
@@ -244,14 +243,14 @@ function renderDash(){
         var v=mm[m]||0;tot+=v;colT[m]=Math.round(((colT[m]||0)+v)*100)/100;
         // חודש מחוץ לטווח מוצג כ-'·' רק כשאין בו תנועה — כך סכום העמודה שווה בדיוק לסך תנועות החודש.
         if(!v&&!studentInMonth(s,S.DASH_YEAR,m)){
-          cellsHTML+='<td class="num mo off" title="מחוץ לתקופות הפעילות של התלמיד">·</td>';return;
+          cellsHTML+='<td class="num mo" title="מחוץ לתקופות הפעילות של התלמיד"><span class="hm out"></span></td>';return;
         }
         var extra=v&&!studentInMonth(s,S.DASH_YEAR,m)?' title="תנועה בחודש שמחוץ לתקופות הפעילות של התלמיד"':'';
-        // חודש שעוד לא הגיע — ריק; וחודש שהגיע ולא שולם בו — 0 באדום (למי שיש לו שכר).
+        // משבצת אחידה לכל תא: חודש שעוד לא הגיע, או בלי תשלום למי שאין לו שכר — ריקה; וחודש שהגיע ולא שולם בו — 0 באדום.
         if(!v){var ahead=acadMonthKey(S.DASH_YEAR,m)>curK,miss=!ahead&&defT>0;
-          cellsHTML+='<td class="num mo '+(ahead?'ahead':'zero')+'">'+(ahead?'':miss?'<span class="low" title="לא שולם">0</span>':'—')+'</td>';return;}
-        // סכום מלא — מספר נקי; וסכום שמתחת לשכר ברירת המחדל של השיעור — באדום: הנחה, תשלום חלקי, או חודש שלא הושלם (גם כשהיעד לפי החובה).
-        cellsHTML+='<td class="num mo"'+extra+'>'+(v<defT?'<span class="low">'+fmt(v)+'</span>':fmt(v))+'</td>';
+          cellsHTML+='<td class="num mo"'+(miss?' title="לא שולם"':'')+'><span class="hm'+(miss?' none':'')+'">'+(miss?'0':'')+'</span></td>';return;}
+        // סכום מלא — ירוק; וסכום שמתחת לשכר ברירת המחדל של השיעור — ירוק בהיר: הנחה, תשלום חלקי, או חודש שלא הושלם.
+        cellsHTML+='<td class="num mo"'+extra+'>'+'<span class="hm '+(v<defT?'part':'full')+'">'+fmt(v)+'</span></td>';
       });
       grand=Math.round((grand+tot)*100)/100;gSum=Math.round((gSum+tot)*100)/100;
       gRows+='<tr><td class="stu">'+esc(s.name)+'</td>'+cellsHTML+'<td class="num tot">'+(tot?fmt(tot):'—')+'</td></tr>';
@@ -267,20 +266,16 @@ function renderDash(){
   // נגבה ויעד מוצגים מעל האחוז — שני המספרים שמהם הוא נגזר.
   var tgt={},grandTgt=0;
   YEAR_MONTHS.forEach(function(m){tgt[m]=monthTarget(S.DASH_YEAR,m);grandTgt+=tgt[m];});
-  var tf='<tr class="top"><td class="stu">סה"כ נגבה</td>';
-  YEAR_MONTHS.forEach(function(m){tf+='<td class="num">'+(colT[m]?fmt(colT[m]):'—')+'</td>';});
-  tf+='<td class="num tot">'+fmt(grand)+'</td></tr>';
-  tf+='<tr class="sub"><td class="stu" title="השכר שבכרטיס של כל תלמיד פעיל בחודש — השכר שנקבע">יעד</td>';
-  YEAR_MONTHS.forEach(function(m){tf+='<td class="num">'+(tgt[m]?fmt(tgt[m]):'—')+'</td>';});
-  tf+='<td class="num tot">'+fmt(grandTgt)+'</td></tr>';
-  tf+='<tr class="sub"><td class="stu">אחוז גבייה</td>';
-  YEAR_MONTHS.forEach(function(m){tf+='<td class="num '+pctClass(colT[m]||0,tgt[m])+'" title="'+ofTargetTitle(colT[m]||0,tgt[m])+'">'+(!colT[m]&&acadMonthKey(S.DASH_YEAR,m)>curK?'':pctText(colT[m]||0,tgt[m]))+'</td>';});
-  tf+='<td class="num tot '+pctClass(grand,grandTgt)+'" title="'+ofTargetTitle(grand,grandTgt)+'">'+pctText(grand,grandTgt)+'</td></tr>';
-  tf+='<tr class="sub"><td class="stu" title="מספר התלמידים הפעילים בחודש זה, לפי תקופות הפעילות">פעילים</td>';
-  YEAR_MONTHS.forEach(function(m){var c=countInMonth(S.DASH_YEAR,m);tf+='<td class="num">'+(c||'—')+'</td>';});
-  // כמה תלמידים היו פעילים בשלב כלשהו בשנה — ולא סכום החודשים.
+  // הסיכום: האחוז במשבצת בצבע שלב ההתקדמות, ומתחתיו הנגבה והיעד באלפים (K) — הסכום המלא בריחוף; ה-₪ בשם השורה, פעם אחת.
+  function sumRow(cls,lab,title,cell,tot){return '<tr class="'+cls+'"><td class="stu"'+(title?' title="'+title+'"':'')+'>'+lab+'</td>'+YEAR_MONTHS.map(cell).join('')+tot+'</tr>';}
+  function amtTd(v,c){return '<td class="num'+(c||'')+'"'+(v?' title="₪'+fmt(v)+'"':'')+'>'+(v?fmtK(v):'')+'</td>';}
+  function pctTd(g,t,ahead,c){var n=pctNum(g,t);return '<td class="num'+(c||'')+'" title="'+ofTargetTitle(g,t)+'"><span class="hm pc '+(n===null||(!g&&ahead)?'':stageCls(n))+'">'+(!g&&ahead?'':pctText(g,t))+'</span></td>';}
   var yearCnt=S.STUDENTS.filter(function(s){return slHasTuition(s)&&YEAR_MONTHS.some(function(m){return studentInMonth(s,S.DASH_YEAR,m);});}).length;
-  tf+='<td class="num tot" title="תלמידים שהיו פעילים בשלב כלשהו בשנה זו">'+(yearCnt||'—')+'</td></tr>';
+  var tf=sumRow('pct','אחוז גבייה','',function(m){return pctTd(colT[m]||0,tgt[m],acadMonthKey(S.DASH_YEAR,m)>curK);},pctTd(grand,grandTgt,false,' tot'))+
+    sumRow('got','נגבה <small>₪</small>','',function(m){return amtTd(colT[m]);},amtTd(grand,' tot'))+
+    sumRow('tgt','יעד <small>₪</small>','השכר שבכרטיס של כל תלמיד פעיל בחודש — השכר שנקבע',function(m){return amtTd(tgt[m]);},amtTd(grandTgt,' tot'))+
+    // בסה״כ — כמה תלמידים היו פעילים בשלב כלשהו בשנה, ולא סכום החודשים.
+    sumRow('act','תלמידים פעילים','מספר התלמידים הפעילים בחודש זה, לפי תקופות הפעילות',function(m){return '<td class="num">'+(countInMonth(S.DASH_YEAR,m)||'')+'</td>';},'<td class="num tot" title="תלמידים שהיו פעילים בשלב כלשהו בשנה זו">'+(yearCnt||'')+'</td>');
   document.getElementById('dash-sum').innerHTML=tf;
   // חוב שעבר משנה קודמת — תנועות בסעיף DEBT_METHOD בשנה המוצגת: מוסיף ליעד השנתי ולחובה שבטבעות.
   // ובמראה — מה שעבר מהשנה המוצגת לשנה הבאה: חוב יוצא מהחובה, ויתרת זכות יוצאת מהתשלומים (תנועות השנה הבאה).

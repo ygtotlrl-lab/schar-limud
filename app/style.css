@@ -278,7 +278,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 
 /* ── מסכים ── */
 /* ── דשבורד ── */
-/* הלוח השנתי — נקי, כמו בטבלאות תשלומים: סכום מלא — מספר בדיו, והצבע לחריג בלבד, באותו מספר ובאותו משקל: פחות מהמלא — באדום, חודש שהגיע ולא שולם — 0 באדום, ושעוד לא הגיע — ריק.
+/* הלוח השנתי — מפת צבע: כל תא במשבצת אחידה ורק הגוון משתנה — שולם מלא ירוק, פחות מהמלא ירוק בהיר, חודש שהגיע ולא שולם 0 באדום, ושעוד לא הגיע ריקה.
    עמודת השם דביקה בימין (RTL) והחודשים נגללים לרוחב. */
 .dash-scroll{container-type:inline-size;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tbl.pivot td,.tbl.pivot th{white-space:nowrap;height:42px;padding:var(--sp-1) var(--sp-2);border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
@@ -291,13 +291,18 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .tbl.pivot thead th.now{color:var(--brand-ink);font-weight:800}
 .tbl.pivot thead th.now::after{content:"";display:block;width:26px;height:3px;border-radius:3px;background:var(--brand-fill);margin:3px auto 0}
 .tbl.pivot tbody tr.grp td{height:34px;background:var(--card-2);color:var(--brand-ink);font-weight:700;border-bottom:none}
-.tbl.pivot .low{color:var(--bad)}
-.tbl.pivot td.off{color:var(--text-3);opacity:var(--op-3)}
-.tbl.pivot td.zero{color:var(--text-3);font-weight:400}
+/* משבצת אחידה לכל תא — רק הגוון משתנה */
+.tbl.pivot .det tr:not(.grp) td{border-bottom:0}.tbl.pivot .det td.mo{padding:3px;height:auto}
+.hm{display:grid;place-items:center;height:34px;padding-inline:4px;border-radius:7px;font-weight:600;color:var(--text);background:var(--card-2)}
+.hm.full{background:color-mix(in srgb,var(--ok) 30%,var(--card))}.hm.part{background:color-mix(in srgb,var(--ok) 11%,var(--card))}
+.hm.none{background:color-mix(in srgb,var(--bad) 13%,var(--card));color:var(--bad)}.hm.out{background:none}
+.hm.pc{font-size:var(--fs-3);font-weight:800}
+.hm.st-1{background:color-mix(in srgb,var(--bad) 13%,var(--card));color:var(--bad)}.hm.st-2{background:color-mix(in srgb,var(--gold) 20%,var(--card))}.hm.st-3{background:color-mix(in srgb,var(--credit) 15%,var(--card))}.hm.st-4{background:color-mix(in srgb,var(--ok) 30%,var(--card))}
 .tbl.pivot td.tot,.tbl.pivot th.tot{font-weight:800;color:var(--brand-ink)}
-.tbl.pivot .sum td{height:38px;color:var(--text-2);font-weight:500}
-.tbl.pivot .sum td.amt-ok{color:var(--ok);font-weight:700}.tbl.pivot .sum td.amt-warn{color:var(--warn);font-weight:700}.tbl.pivot .sum td.amt-bad{color:var(--bad);font-weight:700}
-.tbl.pivot .sum tr.top td{color:var(--text);font-weight:800}
+.tbl.pivot .sum td{height:34px;border-bottom:0;color:var(--text-2);font-weight:500}
+.tbl.pivot .sum .pct td{height:auto;padding-block:var(--sp-3) var(--sp-1)}.tbl.pivot .sum .pct td.num{padding-inline:3px}
+.tbl.pivot .sum .got td.num{color:var(--text);font-weight:700;font-size:var(--fs-3)}
+.tbl.pivot .sum .act td{border-top:1px solid var(--border)}
 .tbl.pivot td.fold-c{padding:0;height:auto}
 .dash-fold{position:sticky;right:0;width:100cqw;border:0;background:var(--card);color:var(--brand-ink);font:inherit;font-weight:700;padding:var(--sp-5);display:flex;align-items:center;justify-content:center;gap:var(--sp-2);cursor:pointer}
 .dash-fold .ico{transition:transform var(--dur-2)}
@@ -494,7 +499,6 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
   .tbl.pivot td.stu{overflow:hidden;text-overflow:ellipsis}
   .tbl.pivot td,.tbl.pivot th{padding-inline:2px;font-size:var(--fs-2)}
   .tbl.pivot .stu{padding-inline-start:var(--sp-6)}
-  .tbl.pivot .sum td.num{font-size:11.5px;letter-spacing:-.02em}
 }
 @media (min-width:640px){
   .tbl td{padding:var(--sp-4) var(--sp-5);font-size:inherit}
