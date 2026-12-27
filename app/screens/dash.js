@@ -69,12 +69,10 @@ function screenDashHTML() {
   return `
 <div id="panel-dash" class="panel active">
   <div class="dash-kpis">
-    <div class="goal">
-      <div class="goal-t"><span class="kpi-l">נגבה השנה</span><b id="dk-got" class="goal-n">—</b></div>
-      <div class="goal-t goal-e"><span class="kpi-l">יעד</span><b id="dk-tgt" class="goal-n">—</b></div>
-      <div class="goal-b"><i id="dk-bar"></i></div>
-    </div>
-    <button type="button" class="kpi" data-act="disc-list" aria-label="רשימת ההנחות"><span class="kpi-ic">${icon('percent')}</span><span class="kpi-l">הנחות <small>(יעד ${DISCOUNT_GOAL}%)</small></span><b id="dk-disc" class="kpi-n">—</b></button>
+    <div class="goal"><span class="goal-l">יעד</span><b id="dk-tgt" class="goal-n">—</b>
+      <div class="goal-b" id="dk-bar"><i></i><span>נגבה <b id="dk-got">—</b></span></div></div>
+    <button type="button" class="goal goal-disc" data-act="disc-list" aria-label="רשימת ההנחות"><span class="goal-l">יעד הנחות</span><b class="goal-n">${DISCOUNT_GOAL}<small>%</small></b>
+      <span class="goal-b" id="dk-dbar"><i></i><span>ניתנו <b id="dk-disc">—</b></span></span></button>
   </div>
   <div class="kpi-cards">${kpiCardHTML('students',[2,6,4])}${kpiCardHTML('due',[3,7,5])}</div>
   <div class="card">
@@ -186,6 +184,9 @@ function ofTargetTitle(got,target){return 'נגבה ‎'+fmt(got)+'‎ מתוך 
 
 // סכום גדול בכרטיס היעד — ה-₪ קטן, אחרי הסכום.
 function goalSum(id,v){document.getElementById(id).innerHTML=v?esc(fmt(v))+'<small>₪</small>':'—';}
+// הפס שבכרטיס היעד — מתמלא מימין; הסכום בחלק הריק, צמוד לקצה המלא, וכשאין לו מקום (מ-60%) — בתוך החלק המלא.
+function goalBar(id,p){var el=document.getElementById(id);p=Math.max(0,Math.min(100,p));
+  el.style.setProperty('--p',p);el.classList.toggle('in',p>=60);}
 
 function renderDash(){
   if(S.DASH_YEAR===null)S.DASH_YEAR=acadYearOf(dayToday());
@@ -253,12 +254,13 @@ function renderDash(){
   // כרטיס היעד וההנחות — הנגבה של עמודת הסה״כ, והיעד — של הטבלה ועוד החוב משנים קודמות.
   var got=Math.round((grand-outSum)*100)/100;
   goalSum('dk-got',got);goalSum('dk-tgt',yearTgt);
-  document.getElementById('dk-bar').style.width=(yearTgt>0?Math.max(0,Math.min(100,got/yearTgt*100)):0)+'%';
-  // ההנחה בכרטיסים — בכל חודשי הפעילות של השנה: כמה השכר שבכרטיס נמוך משכר ברירת המחדל של השיעור; בלי קשר לגבייה. היעד — 10%: מתחתיו אדום, וממנו ומעלה ירוק.
+  goalBar('dk-bar',yearTgt>0?got/yearTgt*100:0);
+  // ההנחה בכרטיסים — בכל חודשי הפעילות של השנה: כמה השכר שבכרטיס נמוך משכר ברירת המחדל של השיעור; בלי קשר לגבייה. הפס — מתוך היעד, 10%.
   var DD=discData(),defT=DD.defT,perT=DD.perT;
   var disc=defT>0?discPct(defT-perT,defT):null,de=document.getElementById('dk-disc');
-  de.textContent=disc===null?'—':disc+'%';de.className='kpi-n '+(disc===null?'':disc<DISCOUNT_GOAL?'amt-bad':'amt-ok');
-  de.title=disc===null?'':'הנחה בכרטיסים ‎'+fmt(Math.round(defT-perT))+'‎ מתוך ‎'+fmt(defT)+'‎ לפי שכר ברירת המחדל';
+  de.textContent=disc===null?'—':disc+'%';
+  goalBar('dk-dbar',disc===null?0:disc/DISCOUNT_GOAL*100);
+  de.parentNode.title=disc===null?'':'הנחה בכרטיסים ‎'+fmt(Math.round(defT-perT))+'‎ מתוך ‎'+fmt(defT)+'‎ לפי שכר ברירת המחדל';
   // שלושה זוגות, באותו חישוב: החובה — מתחילת השנה ועד סוף הטווח, ועוד החוב שעבר משנה קודמת; והתשלומים שתאריכם עד סוף הטווח, כולל זיכוי מיתרה.
   // «עד החודש» — שני הטווחים עד סוף החודש הנוכחי; «כולל מראש» — החובה עד החודש, והתשלומים — כל מה שנרשם לשנה; «עד סוף השנה» — השנה כולה.
   // השכר: «מול שכר מלא» — שכר ברירת המחדל של השיעור; «מול השכר שנקבע» — השכר שבכרטיס (studentTuition).

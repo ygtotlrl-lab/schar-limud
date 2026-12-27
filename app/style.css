@@ -99,31 +99,26 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .notes-ta{width:100%;min-height:180px;box-sizing:border-box;border:1.5px solid var(--border);border-radius:var(--r-5);padding:var(--sp-5);font-family:Heebo;font-size:var(--fs-4);line-height:var(--lh-3);background:var(--card);color:var(--text);outline:none}
 .notes-ta:focus{border-color:var(--brand-fill)}
 .notes-st{font-size:var(--fs-2);color:var(--text-3)}
-/* ראש לוח הבקרה — כרטיס היעד: הנגבה מימין והיעד משמאל, ומתחתם פס לכל הרוחב, מה שנגבה מתוך היעד; ולצדו ההנחות (בטלפון — מתחתיו, בשורה) */
+/* ראש לוח הבקרה — שני כרטיסי יעד, תאומים: הגבייה, ולצדו ההנחות (בטלפון — מתחתיו): היעד למעלה, ומתחתיו פס גבוה שמתמלא,
+   ובתוכו מה שהושג — בחלק הריק, צמוד לקצה המלא, וכשאין לו מקום — בתוך החלק המלא, בלבן */
 .dash-kpis{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-5);margin-bottom:var(--sp-6)}
-.goal{background:var(--brand-soft);border-radius:22px;padding:var(--sp-6);display:grid;grid-template-columns:1fr auto;gap:var(--sp-5) var(--sp-4);align-items:end}
-.goal .kpi-l{color:var(--brand-ink)}
-.goal-t{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
-.goal-e{align-items:flex-end}
-.goal-n{display:flex;align-items:baseline;gap:4px;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--brand-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.goal-n small{font-size:.58em;font-weight:700;opacity:.75}
-.goal-e .goal-n{font-size:20px;font-weight:700}
-.goal-b{grid-column:1/-1;height:14px;border-radius:var(--r-7);background:var(--card);overflow:hidden}
-.goal-b i{display:block;height:100%;border-radius:var(--r-7);background:var(--brand-fill);transition:width .6s ease}
-.kpi{border:0;font:inherit;color:inherit;cursor:pointer;background:var(--card);border-radius:22px;padding:var(--sp-5) var(--sp-6);display:flex;align-items:center;gap:var(--sp-4);text-align:right;min-width:0}
-.kpi:hover,.kpi:focus-visible{box-shadow:inset 0 0 0 1.5px var(--brand-line)}
-.kpi-ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center}
-.kpi-ic .ico{width:19px;height:19px;margin:0}
-.kpi-n{margin-inline-start:auto;font-size:24px;font-weight:800;line-height:1;color:var(--brand-ink);font-variant-numeric:tabular-nums}
+.goal{background:var(--brand-soft);border:0;border-radius:22px;padding:var(--sp-6);display:grid;grid-template-columns:auto 1fr;gap:var(--sp-5) var(--sp-4);align-items:baseline;font:inherit;color:var(--brand-ink);text-align:right;min-width:0}
+.goal-l{font-size:var(--fs-3);font-weight:700}
+.goal-n{display:flex;align-items:baseline;gap:4px;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.goal small{font-size:.58em;font-weight:700;opacity:.75}
+.goal-b{--p:0;grid-column:1/-1;position:relative;display:flex;align-items:center;height:38px;border-radius:var(--r-7);background:var(--card);overflow:hidden}
+.goal-b i{flex:none;width:calc(var(--p) * 1%);height:100%;border-radius:var(--r-7);background:var(--brand-fill);transition:width .6s ease}
+.goal-b span{display:flex;align-items:baseline;gap:6px;padding:0 var(--sp-4);font-size:var(--fs-2);font-weight:600;white-space:nowrap}
+.goal-b b{display:flex;align-items:baseline;gap:3px;font-size:18px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.goal-b.in span{position:absolute;inset-block:0;right:0;width:calc(var(--p) * 1%);box-sizing:border-box;justify-content:flex-end;align-items:center;color:var(--on-brand)}
+.goal-disc{cursor:pointer}
+.goal-disc:hover,.goal-disc:focus-visible{box-shadow:inset 0 0 0 1.5px var(--brand-line)}
 .kpi-l{font-size:var(--fs-2);font-weight:600;color:var(--text-2)}
 @media (min-width:900px){
-  .dash-kpis{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
+  .dash-kpis{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
   .goal{padding:24px 28px}
-  .goal-n{font-size:42px}.goal-e .goal-n{font-size:26px}
-  .kpi{display:grid;grid-template-columns:1fr auto;align-content:space-between;align-items:start;padding:24px}
-  .kpi-ic{grid-column:2;grid-row:1;width:44px;height:44px}
-  .kpi .kpi-l{grid-column:1;grid-row:1}
-  .kpi-n{grid-column:1/-1;margin:0;font-size:34px}
+  .goal-n{font-size:40px}
+  .goal-b{height:44px}.goal-b b{font-size:21px}
 }
 /* כרטיס לכל בסיס — מול שכר מלא · מול השכר שנקבע: «עד החודש» בטבעת גדולה, ולצדה שני פסים */
 .kpi-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5);margin-bottom:var(--sp-7)}
@@ -187,8 +182,6 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .disc-part{display:flex;justify-content:space-between;gap:var(--sp-3);font-size:var(--fs-1);color:var(--text-2);margin-top:var(--sp-1);font-variant-numeric:tabular-nums}
 .disc-tot{display:flex;justify-content:space-between;align-items:center;padding-top:var(--sp-4);font-weight:800;color:var(--text)}
 .disc-tot .amt-bad{color:var(--bad)}.disc-tot .amt-ok{color:var(--ok)}
-/* «הנחות (יעד 10%)» בשורה אחת — כך הסכום והתווית בגובה הקוביות הסמוכות. */
-.kpi-l small{font-size:var(--fs-1);font-weight:600;color:var(--text-3)}
 /* עריכת פרטי התלמיד — שם · שיעור · מחזור · שכ״ל חודשי בשורה אחת; השם רחב מהשאר */
 /* ארבעה שדות שווים — שם · שכ״ל חודשי · שיעור · מחזור; בטלפון שתי שורות: שם ושכ״ל, ומתחתם שיעור ומחזור */
 .se-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sp-3);align-items:end}
