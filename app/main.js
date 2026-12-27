@@ -1,5 +1,5 @@
 // app/main.js — העלייה, מפת הפעולות והניווט
-import { DAY_MONTHS, MSG_SAVED, appConfigure, dayNoon, dayToday, getDeviceId } from '../core/util.js';
+import { MSG_SAVED, appConfigure, getDeviceId } from '../core/util.js';
 import { eraKeys, pendCount, runSave, sbWatch,
          schedulePush } from '../core/sync.js';
 import { lsOpen } from '../core/storage.js';
@@ -12,10 +12,10 @@ import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comb
 import { KV_TABLE, MSG_CHANGE_NOT_SAVED, PUSH_TABLES, SL_NEVER_MIRROR_SETTINGS, MSG_STUDENT_ADDED, MSG_DONOR_ADDED, MSG_TXN_SAVED } from './constants.js';
 import { S, shell } from './state.js';
 import { icon } from './icons.js';
-import { _slPushOf, acadYearHeb, acadYearOf, ensureSystemMethods, PER, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, slLookups, slSanitizeRows, slSendRows, syncAll } from './domain.js';
+import { _slPushOf, ensureSystemMethods, PER, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, slLookups, slSanitizeRows, slSendRows, syncAll } from './domain.js';
 import { snapSharePart } from '../core/snap.js';
 import { motionFill } from './motion.js';
-import { discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashPrevYear, renderDash,
+import { discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashNotesToggle, dashPrevYear, renderDash,
          screenDashHTML } from './screens/dash.js';
 import { addListItem, deleteListItem, openListAdd, renderSettingsLists, renderSettingsPanel, saveDefaultTuition,
          screenSettingsHTML, toggleAcc } from './screens/settings.js';
@@ -228,6 +228,7 @@ var DOM_ACTIONS = {
   'tp-add':                  function (el) { tpAddRow(el); },
   'tp-remove':               function (el) { tpRemoveRow(el); },
   'student-open-add':        function () { openAddStudent(); },
+  'dash-notes-open':         function () { dashNotesToggle(); },
   'donor-open-add':          function () { openAddDonor(); },
   'student-settings-save':   function () { return runSave(saveStudentSettings, MSG_SAVED); },
   'txn-save':                function () { return runSave(saveTxn, MSG_TXN_SAVED); },
@@ -281,9 +282,8 @@ function showPanel(key,btn){
 
 // כותרת המסך בשתי שורות — שנת הלימודים והחודש קטן מעל, ושם המסך גדול; השם נקרא מהלשונית הפעילה ואינו מוקלד פעמיים.
 function navHead(){
-  var k=document.getElementById('nav-kicker'),h=document.getElementById('nav-title');
+  var h=document.getElementById('nav-title');
   var tab=document.querySelector('.tab-btn.active .tl');
-  if(k)k.textContent=acadYearHeb(acadYearOf(dayToday()))+' · '+DAY_MONTHS[dayNoon(dayToday()).getMonth()];
   if(h&&tab)h.textContent=tab.textContent;
 }
 

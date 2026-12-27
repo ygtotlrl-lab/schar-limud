@@ -19,7 +19,6 @@
   /* הפסים — הכותרת ושורת הניווט בירוק רך, מעוגלים כלפי התוכן; הדיו עליהם — כהה לפעיל ומשני לשאר, והלשונית הפעילה בגלולה מלאה. */
   --bar:#d3e3dc;--bar-ink:#0b2e24;--bar-ink-2:#3e5a50;--bar-pill:var(--brand-fill);
   /* השורה הקטנה שמעל שם המסך, וקו «טופלו החודש». */
-  --kicker:#1f5242;
   /* פס «בפועל / צפי» — זהב, וירוק כשהושג (כמו בתכנית שבגיוס) */
   --gold:#b7871b}
 
@@ -34,7 +33,6 @@
       --text:#e6f0ec; --text-2:#bcd0c8; --text-3:#8fa69d;
       --border:#22362f;
       --bar:#182a24; --bar-ink:#e6f0ec; --bar-ink-2:#a9c0b7;
-      --kicker:#8fc7b3;
       --gold:#e0b04a;
       --brand-fill:#2b6b57; --brand-ink:#8fc7b3; --brand-soft:#1c3a31; --brand-line:#3d6b5c;
       --ok:#6fcfa6; --ok-soft:#12251f;
@@ -56,13 +54,12 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 @media (hover:hover){
   .tab-btn:hover{color:var(--bar-ink)}
 }
-/* כותרת המסך בשתי שורות — שנת הלימודים והחודש קטן מעל, ושם המסך גדול. */
+/* כותרת המסך — שם המסך, והסמל בצד. */
 .topnav{position:sticky;top:0;z-index:var(--z-2);background:var(--bar);border-radius:0 0 22px 22px;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-5);max-width:var(--col);margin:0 auto var(--sp-5);padding:var(--sp-6) var(--gutter) var(--sp-6)}
 .nav-titles{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
 /* הסמל בצבע — הרקע הלבן שבקובץ נבלע בפס (multiply); בערכה הכהה — בריבוע לבן קטן */
 .nav-logo{flex:none;width:56px;height:56px;object-fit:contain;mix-blend-mode:multiply}
 @media (prefers-color-scheme:dark){.nav-logo{mix-blend-mode:normal;background:#fff;border-radius:var(--r-4);padding:var(--sp-1)}}
-.nav-kicker{font-size:var(--fs-2);font-weight:700;color:var(--kicker);min-height:1em}
 .nav-title{font-size:var(--fs-6);font-weight:800;line-height:var(--lh-2);color:var(--bar-ink)}
 /* השורה מוצמדת לתחתית לכל רוחב העמודה, כמו בהנהלה — בגובה --tabbar-h ועוד אזור הבטיחות של המכשיר. */
 .tabbar{position:fixed;bottom:0;left:0;right:0;max-width:var(--col);margin:0 auto;height:calc(var(--tabbar-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bar);border-radius:22px 22px 0 0;display:flex;overflow:hidden;z-index:var(--z-2)}
@@ -98,6 +95,12 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .card-body{padding:var(--sp-3) var(--sp-6) var(--sp-6)}
 .notes-ta{width:100%;min-height:180px;box-sizing:border-box;border:1.5px solid var(--border);border-radius:var(--r-5);padding:var(--sp-5);font-family:Heebo;font-size:var(--fs-4);line-height:var(--lh-3);background:var(--card);color:var(--text);outline:none}
 .notes-ta:focus{border-color:var(--brand-fill)}
+/* טיוטת ההערות — סגורה, ונפתחת כלפי מטה בלחיצה על הכותרת */
+.notes-hdr{width:100%;border:0;font:inherit;cursor:pointer;text-align:start}
+.notes-hdr h3{flex:1}
+.notes-hdr .ico{color:var(--brand-ink);transition:transform var(--dur-2)}
+.notes-hdr[aria-expanded=true] .ico{transform:rotate(180deg)}
+.notes-hdr[aria-expanded=false]{padding-bottom:var(--sp-5)}
 .notes-st{font-size:var(--fs-2);color:var(--text-3)}
 /* ראש לוח הבקרה — כרטיס היעד לכל הרוחב: משפט אחד — הנגבה גדול, והיעד אחריו — ומתחתיו פס של 12 חלקים, כל חלק הוא חלק ה-12 של היעד */
 .goal{background:var(--brand-soft);color:var(--brand-ink);border-radius:22px;padding:var(--sp-6);margin-bottom:var(--sp-5);display:grid;gap:var(--sp-5)}
@@ -275,34 +278,26 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 
 /* ── מסכים ── */
 /* ── דשבורד ── */
-@media (hover:hover){
-  .tbl.pivot tfoot tr:hover td{background:var(--card-2)}
-}
-/* עמודת השם דביקה בימין (RTL) והחודשים נגללים לרוחב.
-   גבול העמודה הדביקה הוא box-shadow — עם border-collapse ה-border שייך לטבלה ואינו נגלל עם התא הדביק. */
+/* הלוח השנתי — «תגיות»: כל תשלום בתגית רכה, ירוק למלא ואדום לפחות מהמלא; חודש שהגיע ולא שולם בו — מסגרת אדומה ריקה, ושעוד לא הגיע — ריק.
+   עמודת השם דביקה בימין (RTL) והחודשים נגללים לרוחב. */
 .dash-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tbl.pivot td{white-space:nowrap}
-.tbl.pivot th.stu,.tbl.pivot td.stu{position:sticky;right:0;z-index:var(--z-1);text-align:right;font-weight:600;min-width:6rem;background:var(--card);box-shadow:-1px 0 0 var(--border)}
-/* הכותרת אינה דביקה לגובה — אותה שכבה כמו עמודת השם, ומתחת לשורת הניווט */
-.tbl.pivot thead th.stu{background:var(--bg)}
-.tbl.pivot tbody tr.grp td{background:var(--bg);color:var(--text-2);font-size:var(--fs-2);font-weight:700}
-/* הסכומים בשורת «סה״כ נגבה» בוחרים את החודש שבפירוט — נראים לחיצים, והנבחר מסומן. */
+.tbl.pivot td,.tbl.pivot th{white-space:nowrap;padding:var(--sp-2) var(--sp-2);border-bottom:1px solid var(--border)}
+.tbl.pivot th.stu,.tbl.pivot td.stu{position:sticky;right:0;z-index:var(--z-1);text-align:right;font-weight:600;min-width:6rem;background:var(--card)}
+.tbl.pivot thead th{background:var(--card);color:var(--text-2);padding-block:var(--sp-3)}
+/* החודש הנוכחי — מודגש, ופס קצר מתחתיו */
+.tbl.pivot thead th.now{color:var(--brand-ink);font-weight:800}
+.tbl.pivot thead th.now::after{content:"";display:block;width:26px;height:3px;border-radius:3px;background:var(--brand-fill);margin:3px auto 0}
+.tbl.pivot tbody tr.grp td{background:var(--card);color:var(--brand-ink);font-weight:800;padding-top:var(--sp-6);border-bottom:1px solid var(--brand-line)}
+.tbl.pivot tbody tr.grp td.stu{font-family:"Frank Ruhl Libre",serif;font-size:var(--fs-4)}
+.tbl.pivot tbody tr.grp td.tot{color:var(--text-2)}
+.tbl.pivot .tag{display:inline-block;min-width:46px;padding:var(--sp-1) var(--sp-2);border-radius:var(--r-3);line-height:var(--lh-3);font-weight:700;color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.tbl.pivot .tag.low{color:var(--bad);background:color-mix(in srgb,var(--bad) 11%,transparent)}
+.tbl.pivot .tag.miss{color:var(--bad);background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 45%,transparent)}
 .tbl.pivot td.off{color:var(--text-3);opacity:var(--op-3)}
-.tbl.pivot td.paid{color:var(--ok)}
-.tbl.pivot td.paid.amt-bad{color:var(--bad)}
 .tbl.pivot td.zero{color:var(--text-3);font-weight:400}
-.tbl.pivot td.tot,.tbl.pivot th.tot{font-weight:700;background:var(--bg)}
-.tbl.pivot tfoot td{background:var(--bg);font-weight:700;border-bottom:none}
-.tbl.pivot tfoot td.stu{background:var(--bg)}
-.tbl.pivot tfoot tr.top td{border-top:2px solid var(--border)}
-.tbl.pivot tfoot tr.sub td{font-weight:600;font-size:var(--fs-2);color:var(--text-2)}
-/* נדרשת ספציפיות גבוהה מכלל שורת הסיכום שמעליה. */
-.tbl.pivot tfoot tr.sub td.amt-ok{color:var(--ok)}
-.tbl.pivot tfoot tr.sub td.amt-warn{color:var(--warn)}
-.tbl.pivot tfoot tr.sub td.amt-bad{color:var(--bad)}
-/* השם בשורה אחת — העמודה מתרחבת לפי השם הארוך, וכל השורות באותו גובה. */
-.tbl.pivot th.stu,.tbl.pivot td.stu{white-space:nowrap}
-.tbl.pivot td,.tbl.pivot th{padding:var(--sp-3) var(--sp-3)}
+.tbl.pivot td.tot,.tbl.pivot th.tot{font-weight:800;color:var(--brand-ink)}
+.tbl.pivot tfoot td,.tbl.pivot tfoot td.stu{background:var(--brand-soft);color:var(--brand-ink);font-weight:700;border-bottom:none}
+.tbl.pivot tfoot tr.sub td{font-weight:600;font-size:var(--fs-2)}
 .paid-cell{color:var(--ok);font-weight:700;text-align:center}
 .req-cell{text-align:center;color:var(--text-2)}
 .bal-cell{text-align:center}
@@ -470,13 +465,10 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
   .topnav{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--sp-7);padding:var(--sp-5) var(--sp-7)}
   .tabbar{position:static;height:auto;padding:0;margin:0;max-width:none;background:none;border-radius:0;overflow:visible;gap:var(--sp-2)}
   .tab-btn{flex:none;flex-direction:row;gap:var(--sp-3);font-size:var(--fs-3);padding:var(--sp-3) var(--sp-5);border-radius:var(--r-7)}
-  .tab-btn .ti{width:auto;height:auto;background:none!important}
+  .tabbar .tab-btn .ti{width:auto;height:auto;background:none}
   .tab-btn.active{background:var(--brand-soft)}
   #view{max-width:var(--col);margin:0 auto}
   .panel{padding-bottom:var(--sp-7)}
-}
-@media (min-width:640px){
-  .tbl.pivot td,.tbl.pivot th{padding:var(--sp-4) var(--sp-5)}
 }
 /* הלוח השנתי במחשב — כל השנה בתוך העמודה, בלי גלילה לצד: עמודות קבועות, והשם מקבל את מה שנשאר ונחתך בסופו */
 @media (min-width:1000px){
@@ -485,7 +477,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
   .tbl.pivot th.stu{width:19%}
   .tbl.pivot th.tot{width:7.5%}
   .tbl.pivot td.stu{overflow:hidden;text-overflow:ellipsis}
-  .tbl.pivot td,.tbl.pivot th{padding:var(--sp-4) 2px;font-size:var(--fs-2)}
+  .tbl.pivot td,.tbl.pivot th{padding-inline:2px;font-size:var(--fs-2)}
   .tbl.pivot .stu{padding-inline-start:var(--sp-6)}
   .tbl.pivot tfoot td.num{font-size:11.5px;letter-spacing:-.02em}
 }

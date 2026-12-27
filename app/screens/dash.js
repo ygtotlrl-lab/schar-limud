@@ -101,8 +101,8 @@ function screenDashHTML() {
     <div class="card-body"><div id="dash-chart" class="dash-chart"></div></div>
   </div>
   <div class="card">
-    <div class="card-hdr"><h3>טיוטת הערות</h3><span id="dash-notes-st" class="notes-st"></span></div>
-    <div class="card-body">${richHTML('dash-notes','',{cls:'notes-ta',ph:'הערות, משימות ותזכורות',label:'טיוטת הערות',attrs:'data-inp="dash-notes" data-chg="dash-notes"'})}</div>
+    <button type="button" class="card-hdr notes-hdr" id="dash-notes-btn" data-act="dash-notes-open" aria-expanded="false" aria-controls="dash-notes-box"><h3>טיוטת הערות</h3><span id="dash-notes-st" class="notes-st"></span>${icon('down')}</button>
+    <div class="card-body" id="dash-notes-box" hidden>${richHTML('dash-notes','',{cls:'notes-ta',ph:'הערות, משימות ותזכורות',label:'טיוטת הערות',attrs:'data-inp="dash-notes" data-chg="dash-notes"'})}</div>
   </div>
 </div>
 `;
@@ -120,6 +120,14 @@ var notesTimer=null;
 function renderDashNotes(){
   var ta=document.getElementById('dash-notes');if(!ta||document.activeElement===ta)return;
   ta.value=S.SETTINGS['dash_notes']||'';
+}
+
+// סגורה בכל כניסה, ולחיצה על הכותרת פותחת אותה כלפי מטה וסוגרת; הסגירה שומרת מה שנכתב.
+function dashNotesToggle(){
+  var b=document.getElementById('dash-notes-btn'),x=document.getElementById('dash-notes-box'),open=x.hidden;
+  if(!open)dashNotesSave();
+  x.hidden=!open;b.setAttribute('aria-expanded',String(open));
+  if(open)x.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 
 function dashNotesSave(){
@@ -193,9 +201,10 @@ function renderDash(){
   // שורה לכל תלמיד שהיה פעיל בחודש כלשהו בשנה, או שנרשמה לו בה תנועה — כך סכום העמודה שווה לסך התנועות.
   var actual=actualByMonth(S.DASH_YEAR);
   var act=S.STUDENTS.filter(function(s){return actual[s.client_id]||YEAR_MONTHS.some(function(m){return studentInMonth(s,S.DASH_YEAR,m);});});
+  var curK=dayToday().slice(0,7);
   var hdr='<tr><th class="stu">תלמיד</th>';
   YEAR_MONTHS.forEach(function(m){
-    hdr+='<th class="num mo" title="'+esc(monthLabel(S.DASH_YEAR,m))+'">'+MONTH_HE_SHORT[m]+'</th>';
+    hdr+='<th class="num mo'+(acadMonthKey(S.DASH_YEAR,m)===curK?' now':'')+'" title="'+esc(monthLabel(S.DASH_YEAR,m))+'">'+MONTH_HE_SHORT[m]+'</th>';
   });
   hdr+='<th class="num tot">סה"כ</th></tr>';
   document.getElementById('dash-thead').innerHTML=hdr;
@@ -204,7 +213,7 @@ function renderDash(){
   function body(list){
     var rows='',colT={},grand=0;
     slStudentGroups(list).forEach(function(g){
-    rows+='<tr class="grp"><td class="stu" colspan="14">'+esc(g.label||'ללא שיעור')+'</td></tr>';
+    var gRows='',gSum=0;
     g.rows.forEach(function(s){
       var mm=actual[s.client_id]||{},tot=0,cellsHTML='',defT=slDefaultTuition(s);
       YEAR_MONTHS.forEach(function(m){
@@ -214,12 +223,16 @@ function renderDash(){
           cellsHTML+='<td class="num mo off" title="מחוץ לתקופות הפעילות של התלמיד">·</td>';return;
         }
         var extra=v&&!studentInMonth(s,S.DASH_YEAR,m)?' title="תנועה בחודש שמחוץ לתקופות הפעילות של התלמיד"':'';
+        // חודש שעוד לא הגיע — ריק; וחודש שהגיע ולא שולם בו — מסגרת אדומה (למי שיש לו שכר).
+        if(!v){var ahead=acadMonthKey(S.DASH_YEAR,m)>curK,miss=!ahead&&defT>0;
+          cellsHTML+='<td class="num mo '+(ahead?'ahead':'zero')+'">'+(ahead?'':miss?'<span class="tag miss" title="לא שולם">—</span>':'—')+'</td>';return;}
         // סכום שמתחת לשכר ברירת המחדל של השיעור — באדום: הנחה, תשלום חלקי, או חודש שלא הושלם (גם כשהיעד לפי החובה).
-        cellsHTML+='<td class="num mo '+(v?'paid':'zero')+(v&&v<defT?' amt-bad':'')+'"'+extra+'>'+(v?fmt(v):'—')+'</td>';
+        cellsHTML+='<td class="num mo"'+extra+'><span class="tag'+(v<defT?' low':'')+'">'+fmt(v)+'</span></td>';
       });
-      grand=Math.round((grand+tot)*100)/100;
-      rows+='<tr><td class="stu">'+esc(s.name)+'</td>'+cellsHTML+'<td class="num tot">'+(tot?fmt(tot):'—')+'</td></tr>';
+      grand=Math.round((grand+tot)*100)/100;gSum=Math.round((gSum+tot)*100)/100;
+      gRows+='<tr><td class="stu">'+esc(s.name)+'</td>'+cellsHTML+'<td class="num tot">'+(tot?fmt(tot):'—')+'</td></tr>';
     });
+    rows+='<tr class="grp"><td class="stu" colspan="13">'+esc(g.label||'ללא שיעור')+'</td><td class="num tot">'+(gSum?fmt(gSum):'—')+'</td></tr>'+gRows;
     });
     return {rows:rows,colT:colT,grand:grand};
   }
@@ -236,7 +249,7 @@ function renderDash(){
   YEAR_MONTHS.forEach(function(m){tf+='<td class="num">'+(tgt[m]?fmt(tgt[m]):'—')+'</td>';});
   tf+='<td class="num tot">'+fmt(grandTgt)+'</td></tr>';
   tf+='<tr class="sub"><td class="stu">אחוז גבייה</td>';
-  YEAR_MONTHS.forEach(function(m){tf+='<td class="num '+pctClass(colT[m]||0,tgt[m])+'" title="'+ofTargetTitle(colT[m]||0,tgt[m])+'">'+pctText(colT[m]||0,tgt[m])+'</td>';});
+  YEAR_MONTHS.forEach(function(m){tf+='<td class="num '+pctClass(colT[m]||0,tgt[m])+'" title="'+ofTargetTitle(colT[m]||0,tgt[m])+'">'+(!colT[m]&&acadMonthKey(S.DASH_YEAR,m)>curK?'':pctText(colT[m]||0,tgt[m]))+'</td>';});
   tf+='<td class="num tot '+pctClass(grand,grandTgt)+'" title="'+ofTargetTitle(grand,grandTgt)+'">'+pctText(grand,grandTgt)+'</td></tr>';
   tf+='<tr class="sub"><td class="stu" title="מספר התלמידים הפעילים בחודש זה, לפי תקופות הפעילות">פעילים</td>';
   YEAR_MONTHS.forEach(function(m){var c=countInMonth(S.DASH_YEAR,m);tf+='<td class="num">'+(c||'—')+'</td>';});
@@ -312,4 +325,4 @@ function renderDash(){
   renderDashNotes();
 }
 
-export { discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashPrevYear, renderDash, screenDashHTML };
+export { discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashNotesToggle, dashPrevYear, renderDash, screenDashHTML };
