@@ -7,6 +7,7 @@ import { barChart } from '../../core/chart.js';
 import { CLS_NAME, DISCOUNT_GOAL, DISC_INSTEAD, DISC_NONE, DISC_TITLE, DISC_TOTAL, KPI_COLS, KPI_GEN, KPI_INFO, KPI_TODAY, KV_TABLE, SNAP_APP, SNAP_DISC_MAX, SNAP_SHARE, MSG_CHANGE_NOT_SAVED, YEAR_MONTHS } from '../constants.js';
 import { S } from '../state.js';
 import { icon } from '../icons.js';
+import { motionFill, motionSet } from '../motion.js';
 import { snapShare } from '../../core/snap.js';
 import { richHTML } from '../../core/rich.js';
 import { acadMonthKey, acadYearHeb, acadYearOf, countInMonth, fmt, isCreditTxn, isDebtTxn, monthKeyOf, studentDebtIn, studentCreditIn, monthLabel,
@@ -69,8 +70,8 @@ function screenDashHTML() {
   return `
 <div id="panel-dash" class="panel active">
   <div class="goal">
-    <div class="goal-t"><span class="kpi-l">יעד</span><b id="dk-tgt" class="goal-n">—</b></div>
-    <div class="goal-b" id="dk-bar"><i></i><span>נגבה <b id="dk-got">—</b></span></div>
+    <div class="goal-t"><b id="dk-got">—</b><span>נגבו מתוך יעד של <span id="dk-tgt">—</span></span></div>
+    <div class="goal-b" id="dk-bar">${YEAR_MONTHS.map(function(m,i){return '<i style="--i:'+i+'"></i>';}).join('')}</div>
   </div>
   <div class="kpi-cards">${kpiCardHTML('students',[2,6,4])}${kpiCardHTML('due',[3,7,5])}
     <button type="button" class="kpi-card kpi-disc" id="dk-dcard" data-act="disc-list" aria-label="רשימת ההנחות"><span class="kpi-card-h"><span>הנחות</span></span>
@@ -107,9 +108,10 @@ function screenDashHTML() {
 `;
 }
 
-function dashPrevYear(){S.DASH_YEAR--;renderDash();}
+// מעבר בין השנים — כמו כניסה: הטבעות והפסים מתמלאים מחדש.
+function dashPrevYear(){S.DASH_YEAR--;renderDash();motionFill();}
 
-function dashNextYear(){S.DASH_YEAR++;renderDash();}
+function dashNextYear(){S.DASH_YEAR++;renderDash();motionFill();}
 
 // ── טיוטת הערות ──
 // טקסט חופשי אחד, משותף לכל המכשירים — מפתח dash_notes ב-sl_settings, ומיזוג לפי updated_at כמו כל הגדרה.
@@ -172,10 +174,12 @@ function pctText(got,target){var p=pctNum(got,target);return p===null?'—':p+'%
 
 // טבעת או פס בצבע שלב ההתקדמות, כמו המד בגיוס: מתחת ל-25 אדום · מתחת ל-50 חרדל · מתחת ל-90 כחול · מ-90 — היעד הושג, ירוק
 function paintRing(ringId,txtId,pn,title,aria){
-  var rg=document.getElementById(ringId),txt=pn===null?'—':pn+'%';
-  document.getElementById(txtId).textContent=txt;
-  rg.className=rg.className.split(' ')[0]+(pn===null?'':pn<25?' st-1':pn<50?' st-2':pn<90?' st-3':' st-4');
-  rg.style.setProperty('--p',pn===null?0:Math.min(100,pn));
+  var rg=document.getElementById(ringId),txt=pn===null?'—':pn+'%',base=rg.className.split(' ')[0];
+  motionSet(ringId,pn,function(v){
+    document.getElementById(txtId).textContent=v===null?'—':Math.round(v)+'%';
+    rg.className=base+(v===null?'':v<25?' st-1':v<50?' st-2':v<90?' st-3':' st-4');
+    rg.style.setProperty('--p',v===null?0:Math.max(0,Math.min(100,v)));
+  });
   rg.title=title;rg.setAttribute('aria-label',aria+' '+txt);rg.setAttribute('role','img');
 }
 
@@ -183,8 +187,6 @@ function pctClass(got,target){var p=pctNum(got,target);return p===null?'':p>=90?
 
 function ofTargetTitle(got,target){return 'נגבה ‎'+fmt(got)+'‎ מתוך יעד ‎'+fmt(target)+'‎';}
 
-// סכום גדול בכרטיס היעד — ה-₪ קטן, אחרי הסכום.
-function goalSum(id,v){document.getElementById(id).innerHTML=v?esc(fmt(v))+'<small>₪</small>':'—';}
 function renderDash(){
   if(S.DASH_YEAR===null)S.DASH_YEAR=acadYearOf(dayToday());
   document.getElementById('dash-year-label').textContent=acadYearHeb(S.DASH_YEAR);
@@ -250,13 +252,18 @@ function renderDash(){
   var outSum=S.STUDENTS.reduce(function(a,s){return a+creditOut(s);},0);
   // כרטיס היעד וההנחות — הנגבה של עמודת הסה״כ, והיעד — של הטבלה ועוד החוב משנים קודמות.
   var got=Math.round((grand-outSum)*100)/100;
-  goalSum('dk-got',got);goalSum('dk-tgt',yearTgt);
-  document.getElementById('dk-bar').style.setProperty('--p',yearTgt>0?Math.max(0,Math.min(100,got/yearTgt*100)):0);
+  document.getElementById('dk-tgt').textContent=yearTgt?fmt(yearTgt)+' ₪':'—';
+  motionSet('dk-got',got,function(v){
+    document.getElementById('dk-got').textContent=fmt(v===got?got:Math.round(v))+' ₪';
+    document.getElementById('dk-bar').style.setProperty('--p',yearTgt>0?Math.max(0,Math.min(100,v/yearTgt*100)):0);
+  });
   // ההנחה בכרטיסים — בכל חודשי הפעילות של השנה: כמה השכר שבכרטיס נמוך משכר ברירת המחדל של השיעור; בלי קשר לגבייה. הטבעת — מתוך היעד, 10%.
   var DD=discData(),defT=DD.defT,perT=DD.perT;
   var disc=defT>0?discPct(defT-perT,defT):null,de=document.getElementById('dk-disc');
-  de.textContent=disc===null?'—':disc+'%';
-  document.getElementById('dk-dcard').style.setProperty('--p',disc===null?0:Math.max(0,Math.min(100,disc/DISCOUNT_GOAL*100)));
+  motionSet('dk-disc',disc,function(v){
+    de.textContent=v===null?'—':(v===disc?disc:v.toFixed(1))+'%';
+    document.getElementById('dk-dcard').style.setProperty('--p',v===null?0:Math.max(0,Math.min(100,v/DISCOUNT_GOAL*100)));
+  });
   de.parentNode.title=disc===null?'':'הנחה בכרטיסים ‎'+fmt(Math.round(defT-perT))+'‎ מתוך ‎'+fmt(defT)+'‎ לפי שכר ברירת המחדל';
   // שלושה זוגות, באותו חישוב: החובה — מתחילת השנה ועד סוף הטווח, ועוד החוב שעבר משנה קודמת; והתשלומים שתאריכם עד סוף הטווח, כולל זיכוי מיתרה.
   // «עד החודש» — שני הטווחים עד סוף החודש הנוכחי; «כולל מראש» — החובה עד החודש, והתשלומים — כל מה שנרשם לשנה; «עד סוף השנה» — השנה כולה.

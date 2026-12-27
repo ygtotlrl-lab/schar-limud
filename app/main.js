@@ -14,6 +14,7 @@ import { S, shell } from './state.js';
 import { icon } from './icons.js';
 import { _slPushOf, acadYearHeb, acadYearOf, ensureSystemMethods, PER, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, slLookups, slSanitizeRows, slSendRows, syncAll } from './domain.js';
 import { snapSharePart } from '../core/snap.js';
+import { motionFill } from './motion.js';
 import { discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashPrevYear, renderDash,
          screenDashHTML } from './screens/dash.js';
 import { addListItem, deleteListItem, openListAdd, renderSettingsLists, renderSettingsPanel, saveDefaultTuition,
@@ -294,6 +295,7 @@ function slBoot(){
   shellBare(false);
   slApplyMirror();
   refreshUI();
+  motionFill();
   syncAll().then(function(){ ensureSystemMethods(); });
 }
 

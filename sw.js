@@ -35,6 +35,7 @@ var CORE = [
   './app/constants.js',
   './app/icons.js',
   './app/state.js',
+  './app/motion.js',
   './core/snap.js',
   './app/domain.js',
   './app/screens/dash.js',

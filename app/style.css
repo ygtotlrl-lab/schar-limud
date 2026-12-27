@@ -99,21 +99,15 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .notes-ta{width:100%;min-height:180px;box-sizing:border-box;border:1.5px solid var(--border);border-radius:var(--r-5);padding:var(--sp-5);font-family:Heebo;font-size:var(--fs-4);line-height:var(--lh-3);background:var(--card);color:var(--text);outline:none}
 .notes-ta:focus{border-color:var(--brand-fill)}
 .notes-st{font-size:var(--fs-2);color:var(--text-3)}
-/* ראש לוח הבקרה — כרטיס היעד לכל הרוחב: היעד גדול מימין, ולצדו הפס (בטלפון — מתחתיו); והנגבה — בקטן, על הפס, במקום שבו הוא אוחז.
-   התגית נעה עם הפס: ההזזה באחוז מרוחבה, כך שהיא נשארת בתוך הפס גם בתחילתו וגם בסופו */
+/* ראש לוח הבקרה — כרטיס היעד לכל הרוחב: משפט אחד — הנגבה גדול, והיעד אחריו — ומתחתיו פס של 12 חלקים, כל חלק הוא חלק ה-12 של היעד */
 .goal{background:var(--brand-soft);color:var(--brand-ink);border-radius:22px;padding:var(--sp-6);margin-bottom:var(--sp-5);display:grid;gap:var(--sp-5)}
-.goal-t{display:flex;align-items:baseline;gap:var(--sp-4);min-width:0}
-.goal .kpi-l{color:inherit;font-size:var(--fs-3);font-weight:700}
-.goal-n{display:flex;align-items:baseline;gap:4px;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.goal small{font-size:.58em;font-weight:700;opacity:.75}
-.goal-b{--p:0;position:relative;height:12px;margin:9px 0;border-radius:var(--r-7);background:var(--card)}
-.goal-b i{display:block;width:calc(var(--p) * 1%);height:100%;border-radius:var(--r-7);background:var(--brand-fill)}
-.goal-b span{position:absolute;top:50%;right:calc(var(--p) * 1%);transform:translate(calc(var(--p) * 1%),-50%);display:flex;align-items:baseline;gap:5px;height:28px;line-height:28px;padding:0 var(--sp-4);border-radius:var(--r-7);background:var(--brand-fill);color:var(--on-brand);font-size:var(--fs-1);font-weight:600;white-space:nowrap}
-.goal-b b{display:flex;align-items:baseline;gap:3px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-@media (min-width:900px){
-  .goal{grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:center;padding:24px 28px}
-  .goal-n{font-size:38px}
-}
+.goal-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-2) var(--sp-4);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.goal-t b{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.goal-t > span{opacity:.85}
+.goal-b{--p:0;display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
+.goal-b i{height:14px;border-radius:5px;background:var(--card);overflow:hidden}
+.goal-b i::before{content:"";display:block;height:100%;width:clamp(0%,calc((var(--p) * .12 - var(--i)) * 100%),100%);background:var(--brand-fill)}
+@media (min-width:900px){.goal{padding:22px 28px}}
 .kpi-l{font-size:var(--fs-2);font-weight:600;color:var(--text-2)}
 /* כרטיס לכל בסיס — מול שכר מלא · מול השכר שנקבע: «עד החודש» בטבעת גדולה, ולצדה שני פסים */
 .kpi-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5);margin-bottom:var(--sp-7)}
