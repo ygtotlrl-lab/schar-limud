@@ -69,13 +69,12 @@ function screenDashHTML() {
   return `
 <div id="panel-dash" class="panel active">
   <div class="goal">
-    <div class="goal-t"><span class="kpi-l">נגבה השנה</span><b id="dk-got" class="goal-n">—</b></div>
-    <div class="goal-b"><i id="dk-bar"></i></div>
-    <div class="goal-t goal-e"><span class="kpi-l">יעד</span><b id="dk-tgt" class="goal-n">—</b></div>
+    <div class="goal-t"><span class="kpi-l">יעד</span><b id="dk-tgt" class="goal-n">—</b></div>
+    <div class="goal-b" id="dk-bar"><i></i><span>נגבה <b id="dk-got">—</b></span></div>
   </div>
   <div class="kpi-cards">${kpiCardHTML('students',[2,6,4])}${kpiCardHTML('due',[3,7,5])}
-    <button type="button" class="kpi-card kpi-disc" data-act="disc-list" aria-label="רשימת ההנחות"><span class="kpi-card-h"><span>הנחות</span></span>
-      <span class="ring" id="dk-dring"><b id="dk-disc">—</b></span><span class="kpi-l">מתוך יעד ${DISCOUNT_GOAL}%</span></button>
+    <button type="button" class="kpi-card kpi-disc" id="dk-dcard" data-act="disc-list" aria-label="רשימת ההנחות"><span class="kpi-card-h"><span>הנחות</span></span>
+      <span class="ring"><b id="dk-disc">—</b></span><span class="kpi-l">מתוך יעד ${DISCOUNT_GOAL}%</span><i></i></button>
   </div>
   <div class="card">
     <div class="card-hdr">
@@ -252,12 +251,12 @@ function renderDash(){
   // כרטיס היעד וההנחות — הנגבה של עמודת הסה״כ, והיעד — של הטבלה ועוד החוב משנים קודמות.
   var got=Math.round((grand-outSum)*100)/100;
   goalSum('dk-got',got);goalSum('dk-tgt',yearTgt);
-  document.getElementById('dk-bar').style.width=(yearTgt>0?Math.max(0,Math.min(100,got/yearTgt*100)):0)+'%';
+  document.getElementById('dk-bar').style.setProperty('--p',yearTgt>0?Math.max(0,Math.min(100,got/yearTgt*100)):0);
   // ההנחה בכרטיסים — בכל חודשי הפעילות של השנה: כמה השכר שבכרטיס נמוך משכר ברירת המחדל של השיעור; בלי קשר לגבייה. הטבעת — מתוך היעד, 10%.
   var DD=discData(),defT=DD.defT,perT=DD.perT;
   var disc=defT>0?discPct(defT-perT,defT):null,de=document.getElementById('dk-disc');
   de.textContent=disc===null?'—':disc+'%';
-  document.getElementById('dk-dring').style.setProperty('--p',disc===null?0:Math.max(0,Math.min(100,disc/DISCOUNT_GOAL*100)));
+  document.getElementById('dk-dcard').style.setProperty('--p',disc===null?0:Math.max(0,Math.min(100,disc/DISCOUNT_GOAL*100)));
   de.parentNode.title=disc===null?'':'הנחה בכרטיסים ‎'+fmt(Math.round(defT-perT))+'‎ מתוך ‎'+fmt(defT)+'‎ לפי שכר ברירת המחדל';
   // שלושה זוגות, באותו חישוב: החובה — מתחילת השנה ועד סוף הטווח, ועוד החוב שעבר משנה קודמת; והתשלומים שתאריכם עד סוף הטווח, כולל זיכוי מיתרה.
   // «עד החודש» — שני הטווחים עד סוף החודש הנוכחי; «כולל מראש» — החובה עד החודש, והתשלומים — כל מה שנרשם לשנה; «עד סוף השנה» — השנה כולה.
