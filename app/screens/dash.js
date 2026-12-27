@@ -77,8 +77,13 @@ function screenDashHTML() {
       <span class="ring"><b id="dk-disc">—</b></span><span class="kpi-l">מתוך יעד של ${DISCOUNT_GOAL}%</span><i></i></button>
   </div>
   <div class="card">
-    <button type="button" class="card-hdr notes-hdr" id="dash-notes-btn" data-act="dash-notes-open" aria-expanded="false" aria-controls="dash-notes-box"><h3>טיוטת הערות</h3><span id="dash-notes-st" class="notes-st"></span>${icon('down')}</button>
-    <div class="card-body" id="dash-notes-box" hidden><div class="notes-bar"><button type="button" class="rich-cmd" data-rich-cmd="bold" data-rich-for="dash-notes" title="הדגשה (Ctrl+B)" aria-label="הדגשה"><b>B</b></button><button type="button" class="rich-cmd" data-rich-cmd="underline" data-rich-for="dash-notes" title="קו תחתון (Ctrl+U)" aria-label="קו תחתון"><u>U</u></button></div>${richHTML('dash-notes','',{bar:false,cls:'notes-ta',ph:'הערות, משימות ותזכורות',label:'טיוטת הערות',attrs:'data-inp="dash-notes" data-chg="dash-notes"'})}</div>
+    <div class="card-hdr notes-hdr">
+      <button type="button" class="notes-tg" id="dash-notes-btn" data-act="dash-notes-open" aria-expanded="false" aria-controls="dash-notes-box"><h3>טיוטת הערות</h3></button>
+      <span id="dash-notes-st" class="notes-st"></span>
+      <span class="notes-bar" id="dash-notes-bar" hidden><button type="button" class="rich-cmd" data-rich-cmd="bold" data-rich-for="dash-notes" title="הדגשה (Ctrl+B)" aria-label="הדגשה"><b>B</b></button><button type="button" class="rich-cmd" data-rich-cmd="underline" data-rich-for="dash-notes" title="קו תחתון (Ctrl+U)" aria-label="קו תחתון"><u>U</u></button></span>
+      <button type="button" class="notes-chev" data-act="dash-notes-open" tabindex="-1" aria-hidden="true">${icon('down')}</button>
+    </div>
+    <div class="card-body" id="dash-notes-box" hidden>${richHTML('dash-notes','',{bar:false,cls:'notes-ta',ph:'הערות, משימות ותזכורות',label:'טיוטת הערות',attrs:'data-inp="dash-notes" data-chg="dash-notes"'})}</div>
   </div>
   <div class="card">
     <div class="card-hdr">
@@ -126,7 +131,7 @@ function renderDashNotes(){
 function dashNotesToggle(){
   var b=document.getElementById('dash-notes-btn'),x=document.getElementById('dash-notes-box'),open=x.hidden;
   if(!open)dashNotesSave();
-  x.hidden=!open;b.setAttribute('aria-expanded',String(open));
+  x.hidden=!open;document.getElementById('dash-notes-bar').hidden=!open;b.setAttribute('aria-expanded',String(open));
 }
 
 function dashNotesSave(){
@@ -264,7 +269,7 @@ function renderDash(){
   function sumRow(cls,lab,g,t,n,ahead){
     var p=pctNum(g,t),no=p===null||(!g&&ahead),st=no?'':stageCls(p);
     return '<tr class="'+cls+(!g&&ahead?' ahead':'')+'" title="'+ofTargetTitle(g,t)+'"><th scope="row">'+lab+'</th>'+
-      '<td class="ms-b"><i class="'+st+'" style="--p:'+(no?0:Math.min(100,p))+'%"><s></s>'+(!no&&p>=100?'<em>'+icon('check')+'</em>':'')+'</i></td><td class="ms-g">'+(no?'':pctText(g,t))+'</td>'+
+      '<td class="ms-b"><i class="'+st+'" style="--p:'+(no?0:Math.min(100,p))+'%"><s></s>'+(!no&&g>t?'<em title="מעל היעד">+'+fmtK(g-t)+'</em>':'')+'</i></td><td class="ms-g">'+(no?'':pctText(g,t))+'</td>'+
       '<td class="ms-g">'+(g?fmtK(g):'')+'</td><td>'+(t?fmtK(t):'')+'</td><td>'+(n||'')+'</td></tr>';
   }
   var yearCnt=S.STUDENTS.filter(function(s){return slHasTuition(s)&&YEAR_MONTHS.some(function(m){return studentInMonth(s,S.DASH_YEAR,m);});}).length;

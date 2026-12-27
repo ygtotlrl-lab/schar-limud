@@ -96,16 +96,16 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .card-body{padding:var(--sp-3) var(--sp-7) var(--sp-7)}
 .notes-ta{width:100%;min-height:180px;box-sizing:border-box;border:1px solid var(--field);border-radius:10px;padding:var(--sp-5);font-family:Heebo;font-size:var(--fs-4);line-height:var(--lh-3);background:var(--card);color:var(--text);outline:none}
 .notes-ta:focus{border-color:var(--brand-ink);box-shadow:inset 0 0 0 1px var(--brand-ink)}
-/* טיוטת ההערות — סגורה, ונפתחת כלפי מטה בלחיצה על הכותרת */
-.notes-hdr{width:100%;border:0;font:inherit;cursor:pointer;text-align:start}
-.notes-hdr h3{flex:1}
-.notes-hdr .ico{color:var(--brand-ink);transition:transform var(--dur-2)}
-.notes-hdr[aria-expanded=true] .ico{transform:rotate(180deg)}
-.notes-hdr[aria-expanded=false]{padding-bottom:var(--sp-6)}
-.notes-st{font-size:var(--fs-2);color:var(--text-3)}
-/* B ו-U — שורה קבועה מעל השדה, גלויה גם בלי פוקוס, כמו בטיוטת העבודה שביומן */
-.notes-bar{display:flex;gap:var(--sp-3);margin-bottom:var(--sp-3)}
-.notes-bar .rich-cmd{width:36px;height:34px}
+/* טיוטת ההערות — סגורה, ונפתחת כלפי מטה בלחיצה על הכותרת; B ו-U ומצב השמירה — בשורת הכותרת, ליד החץ, כשהיא פתוחה */
+.notes-hdr{flex-wrap:nowrap;padding-bottom:var(--sp-5)}
+.notes-tg,.notes-chev{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0}
+.notes-tg{flex:1;min-width:0;text-align:start;min-height:36px}
+.notes-chev{display:grid;place-items:center;width:36px;height:36px;margin-inline-end:-8px;color:var(--brand-ink)}
+.notes-chev .ico{transition:transform var(--dur-2)}
+.notes-hdr:has([aria-expanded=true]) .notes-chev .ico{transform:rotate(180deg)}
+.notes-st{font-size:14px;color:var(--text-3)}
+.notes-bar:not([hidden]){display:flex;gap:var(--sp-2)}
+.notes-bar .rich-cmd{width:36px;height:36px;border-radius:10px}
 /* ראש לוח הבקרה — כרטיס היעד לכל הרוחב: משפט אחד — הנגבה גדול, והיעד אחריו — ומתחתיו פס של 12 חלקים, כל חלק הוא חלק ה-12 של היעד */
 .goal{background:var(--hero);color:var(--hero-ink);border-radius:var(--radius);padding:var(--sp-7);margin-bottom:var(--sp-5);display:grid;gap:var(--sp-6)}
 .goal-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-2) var(--sp-4);font-size:16px;font-weight:400;font-variant-numeric:tabular-nums}
@@ -309,13 +309,12 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .tbl.msum th:first-child{text-align:right;padding-inline-start:var(--sp-7);width:17%;font-weight:600;color:var(--text)}
 .tbl.msum .ms-b{width:auto}.tbl.msum tr>:last-child{padding-inline-end:var(--sp-5)}
 .tbl.msum thead th{color:var(--text-2);font-size:var(--fs-2);font-weight:600}
-/* הפס — הנגבה מתוך היעד בצבע השלב; חודש שהגיע ליעד — פס מלא, ובקצהו עיגול וי */
-.ms-b i{position:relative;display:block;height:8px;border-radius:8px;background:var(--track)}
-.ms-b s{position:absolute;inset-block:0;inset-inline-start:0;width:var(--p,0);border-radius:8px;background:var(--c)}
-.ms-b em{position:absolute;inset-inline-end:-1px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--brand-fill);color:var(--on-brand);display:grid;place-items:center;box-shadow:0 0 0 3px var(--card)}
-.ms-b em .ico{width:13px;height:13px;stroke-width:3}
+/* הפס — גלולה, כמו השורות שבהשוואה של Wise: הנגבה מתוך היעד בצבע השלב; וחודש שעבר את היעד — מלאה, ובתוכה כמה מעבר לו */
+.ms-b i{position:relative;display:block;height:22px;border-radius:22px;background:var(--track);overflow:hidden;font-style:normal}
+.ms-b s{position:absolute;inset-block:0;inset-inline-start:0;width:var(--p,0);border-radius:24px;background:var(--c)}
+.ms-b em{position:absolute;inset-block:0;left:10px;display:flex;align-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--on-accent);direction:ltr}
 .tbl.msum .ms-g{color:var(--text);font-weight:700}
-.tbl.msum .now>*{background:var(--tile)}.now .ms-b i{background:var(--hero-track)}.now .ms-b em{box-shadow:0 0 0 3px var(--tile)}.tbl.msum .now th{color:var(--brand-ink);font-weight:800}
+.tbl.msum .now>*{background:var(--tile)}.now .ms-b i{background:var(--hero-track)}.tbl.msum .now th{color:var(--brand-ink);font-weight:800}
 .tbl.msum .now>:first-child{border-radius:0 16px 16px 0}.tbl.msum .now>:last-child{border-radius:16px 0 0 16px}
 .tbl.msum .ahead>*{opacity:.6}
 .tbl.msum .tot>*{border-top:1px solid var(--border);font-weight:800;color:var(--brand-ink);height:44px}
