@@ -7,12 +7,12 @@ import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_M
          MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
          MSG_PAY_SAVE_FAIL, MSG_PICK_DATE,
          TXN_FILTER_ALL, MSG_TXN_SAVED, TTL_TXN_EDIT } from '../constants.js';
-import { stepNext, stepsOpen } from '../steps.js';
+import { stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
 import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
 import { acadYearHeb, acadYearOf, fmt, hasCreditItem, hasDebtItem, isCreditTxn, isCreditValue, isDebtTxn, isDebtValue, pendTxnTag, pendingCid, releaseCid,
-         slLocalWrite, slLookups, slSortTxns, slSortTxnsLogged, slStudentGroups, stuInitials, studentInMonth, studentTuition } from '../domain.js';
+         slLocalWrite, slLookups, slSortTxns, slSortTxnsLogged, slStudentGroups, studentInMonth, studentTuition } from '../domain.js';
 
 function screenTxnHTML() {
   return `
@@ -47,55 +47,61 @@ function methodGrid(target,cur){
 // השם שמוצג לאמצעי — הקצר לשני סעיפי המערכת, ושאר האמצעים כשמם; לרשת ול«קבלה».
 function methodShort(m){return isCreditValue(m)?BAL_CREDIT:isDebtValue(m)?BAL_DEBT:m;}
 
-// ── הוספת תשלום — בשלבים, כמו בבנק (app/steps.js): תלמיד · סכום · אמצעי · תאריך והערה · אישור ──
+// ── הוספת תשלום — בשלבים, כמו בבנק (core/steps.js): מי שילם ⟵ איך שולם ⟵ פרטי התשלום ⟵ אישור ──
 function payStudent(d){return S.STUDENTS.find(function(s){return idEq(s.client_id,d.sid);})||null;}
-// תשלום נרשם לתלמיד פעיל בלבד, מקובץ לפי שיעור; לחיצה על תלמיד בוחרת אותו ועוברת לסכום.
+// תשלום נרשם לתלמיד פעיל בלבד: חמשת האחרונים ששילמו בעיגולים, ומתחתם כולם לפי שיעור; לחיצה בוחרת ועוברת הלאה.
+var PAY_FACES=5;
+function payRecent(){
+  var ids=[];
+  slSortTxnsLogged(S.TRANSACTIONS).some(function(t){var s=S.STUDENTS.find(function(x){return idEq(x.client_id,t.student_client_id);});if(s&&studentInMonth(s)&&ids.indexOf(s)<0)ids.push(s);return ids.length===PAY_FACES;});
+  return ids.map(function(s){return {id:s.client_id,name:s.name};});
+}
 function payListHTML(d,q){
   var list=S.STUDENTS.filter(function(s){return studentInMonth(s)&&(!q||s.name.indexOf(q)>=0);});
-  return slStudentGroups(list).map(function(g){
-    return '<h4>'+esc(g.label)+'</h4>'+g.rows.map(function(s){
-      return '<button type="button" class="pay-st'+(idEq(s.client_id,d.sid)?' is-on':'')+'" data-act="pay-st" data-id="'+esc(s.client_id)+'"><span class="stu-av" aria-hidden="true">'+esc(stuInitials(s.name))+'</span><b>'+esc(s.name)+'</b>'+icon('next')+'</button>';
-    }).join('');
-  }).join('')||'<div class="empty">אין תלמיד התואם את החיפוש</div>';
+  return stepsList(slStudentGroups(list).map(function(g){return {h:g.label,rows:g.rows.map(function(s){return {id:s.client_id,name:s.name,on:idEq(s.client_id,d.sid)};})};}))||'<div class="empty">אין תלמיד התואם את החיפוש</div>';
 }
 function payVal(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 var PAY={
-  title:'הוספת תשלום',okLab:'אישור התשלום',againLab:'תשלום נוסף',
-  sub:function(d){var s=payStudent(d);return s?s.name+(d.amount>0&&d.seen?' · '+fmt(d.amount)+' ₪':''):'';},
-  steps:[
-    {key:'student',lab:'תלמיד',pick:true,
-      html:function(d){return '<input id="pay-q" class="steps-f" type="search" autocomplete="off" placeholder="חיפוש" aria-label="חיפוש תלמיד"><div id="pay-list" class="pay-list">'+payListHTML(d,'')+'</div>';},
-      wire:function(root,d){document.getElementById('pay-q').addEventListener('input',function(){document.getElementById('pay-list').innerHTML=payListHTML(d,this.value.trim());});},
-      sum:function(d){return [['תלמיד',payStudent(d).name]];}},
-    {key:'amount',lab:'סכום',
-      html:function(d){return '<div class="steps-amt"><input id="pay-amount" data-amt data-first type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום" value="'+esc(d.amount||'')+'"></div>';},
-      read:function(d){d.amount=readNum(document.getElementById('pay-amount'),0);d.seen=true;},
-      check:function(d){return d.amount>0?'':MSG_NEED_AMOUNT;},
-      sum:function(d){return [['סכום',fmt(d.amount)+' ₪']];}},
-    {key:'method',lab:'אמצעי תשלום',
-      html:function(d){return '<input id="pay-method" type="hidden" value="'+esc(d.method)+'">'+methodGrid('pay-method',d.method)+'<div id="pay-method-hint" class="hidden credit-sub"></div>';},
-      wire:function(){payMethodHint();},
-      read:function(d){d.method=payVal('pay-method');},
-      sum:function(d){return [['אמצעי תשלום',methodShort(d.method)||'—']];}},
-    {key:'more',lab:'תאריך והערה',
-      html:function(d){return '<label class="steps-l" for="pay-date">תאריך</label><input id="pay-date" class="steps-f" type="date" value="'+esc(d.date)+'"><label class="steps-l" for="pay-note">הערה</label><input id="pay-note" class="steps-f" type="text" autocomplete="off" placeholder="לא חובה" value="'+esc(d.note)+'">';},
-      read:function(d){d.date=payVal('pay-date');d.note=payVal('pay-note');},
-      check:function(d){return d.date?'':MSG_PICK_DATE;},
-      sum:function(d){return [['תאריך',txnDay(d.date)]].concat(d.note?[['הערה',d.note]]:[]);}}],
+  title:'הוספת תשלום',okLab:'מאשר תשלום',againLab:'תשלום נוסף',
+  sub:function(){return acadYearHeb(acadYearOf(dayToday()));},
+  steps:function(){return PAY_STEPS;},
   save:function(d){var ok=false;return runSave(function(){ok=payWrite(d);return ok||undefined;}).then(function(){return ok;});},
-  done:function(d){return '<h2>'+(navigator.onLine?MSG_TXN_SAVED:MSG_SAVED_LOCAL)+'</h2><div class="steps-big">'+esc(fmt(d.amount))+' ₪</div><p>'+esc([payStudent(d).name,methodShort(d.method)].filter(Boolean).join(' · '))+'</p>';},
-  again:payNew
+  done:function(d){return {t:navigator.onLine?MSG_TXN_SAVED:MSG_SAVED_LOCAL,big:fmt(d.amount)+' ₪',sub:[payStudent(d).name,methodShort(d.method)].filter(Boolean).join(' · ')};},
+  // «תשלום נוסף» — התאריך נשאר, והשאר ריק
+  again:function(d){return payNew(d.date);}
 };
-// «תשלום נוסף» — התאריך נשאר, והשאר ריק
-var payDate='',payD=null;
-function payNew(){return payD={sid:'',amount:0,method:'',date:payDate||dayToday(),note:''};}
-function payOpen(){payDate='';stepsOpen(PAY,payNew());}
-// בחירת תלמיד קובעת את הסכום בשכר הלימוד שלו בכל בחירה — ערך שנשאר מתלמיד קודם הוא סכום שגוי שנראה נכון.
-function payPick(el){
-  var id=el.getAttribute('data-id');
-  if(!idEq(id,payD.sid)){payD.sid=id;payD.amount=studentTuition(payStudent(payD))||0;payD.seen=false;}
-  stepNext();
-}
+var PAY_STEPS=[
+  {title:'מי שילם?',
+    html:function(d){return stepsFaces(payRecent())+stepsField('חיפוש תלמיד','<input id="pay-q" type="text" autocomplete="off" placeholder=" ">')+'<div id="pay-list">'+payListHTML(d,'')+'</div>';},
+    wire:function(el,d){document.getElementById('pay-q').addEventListener('input',function(){document.getElementById('pay-list').innerHTML=payListHTML(d,this.value.trim());});},
+    // הסכום נקבע בשכר הלימוד של התלמיד בכל בחירה — ערך שנשאר מתלמיד קודם הוא סכום שגוי שנראה נכון.
+    pick:function(d,id){if(!idEq(id,d.sid)){d.sid=id;d.amount=studentTuition(payStudent(d))||0;}},
+    chip:function(d){return payStudent(d).name;},
+    sum:function(d){return [['תלמיד',payStudent(d).name]];}},
+  {title:'איך שולם?',
+    html:function(d){return '<input id="pay-method" type="hidden" value="'+esc(d.method)+'">'+methodGrid('pay-method',d.method)+'<div id="pay-method-hint" class="hidden credit-sub"></div>';},
+    wire:function(){payMethodHint();},
+    read:function(d){d.method=payVal('pay-method');},
+    chip:function(d){return methodShort(d.method);},
+    sum:function(d){return [['אמצעי תשלום',methodShort(d.method)||'—']];}},
+  {title:'פרטי התשלום',
+    html:function(d){
+      var t=studentTuition(payStudent(d));
+      return stepsField('כמה שולם?','<input id="pay-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="'+esc(d.amount||'')+'">',t?'שכר הלימוד '+fmt(t)+' ₪':'')
+        +stepsField('מתי?','<input id="pay-date" type="date" value="'+esc(d.date)+'">')
+        +stepsField('הערה','<input id="pay-note" type="text" autocomplete="off" placeholder=" " value="'+esc(d.note)+'">');
+    },
+    read:function(d){d.amount=readNum(document.getElementById('pay-amount'),0);d.date=payVal('pay-date');d.note=payVal('pay-note');},
+    check:function(d){
+      if(!(d.amount>0)){stepsBad(MSG_NEED_AMOUNT,'pay-amount');return false;}
+      if(!d.date){stepsBad(MSG_PICK_DATE,'pay-date');return false;}
+      return true;
+    },
+    chip:function(d){return fmt(d.amount)+' ₪';},
+    sum:function(d){return [['כמה',fmt(d.amount)+' ₪'],['מתי',stepsDay(d.date)]].concat(d.note?[['הערה',d.note]]:[]);}}
+];
+function payNew(date){return {sid:'',amount:0,method:'',date:date||dayToday(),note:''};}
+function payOpen(){stepsOpen(PAY,payNew());}
 // בחירה — בליבה; וההערה שמתחת מתעדכנת לפי האמצעי (יתרה משנה קודמת).
 function txnMethodPick(el){var h=methodPick(el);if(h&&h.id==='pay-method')payMethodHint();}
 function payMethodHint(){
@@ -116,7 +122,6 @@ function payWrite(d){
   // כשל כתיבה מקומית עוצר כאן ברעש — בכסף אסור להציג «נשמר» על משהו שלא נכתב.
   if(!slLocalWrite('sl_transactions',row)){toast(MSG_PAY_SAVE_FAIL,5000, 'bad');return false;}
   releaseCid('txn');
-  payDate=d.date;
   return true;
 }
 
@@ -227,4 +232,4 @@ function deleteTxn(key){ask(MSG_DELETE,MSG_DEL_TXN_BODY,MSG_DELETE, null, null, 
   schedulePush();
 });}
 
-export { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, payOpen, payPick, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnListHTML, txnMethodPick };
+export { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, payOpen, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnListHTML, txnMethodPick };

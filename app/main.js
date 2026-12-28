@@ -12,7 +12,7 @@ import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comb
 import { KV_TABLE, MSG_CHANGE_NOT_SAVED, PUSH_TABLES, SL_NEVER_MIRROR_SETTINGS, MSG_STUDENT_ADDED, MSG_DONOR_ADDED } from './constants.js';
 import { S, shell } from './state.js';
 import { icon } from './icons.js';
-import { stepAgain, stepBack, stepGo, stepNext, stepsClose } from './steps.js';
+import { STEPS_ACTIONS } from '../core/steps.js';
 import { _slPushOf, ensureSystemMethods, PER, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, slLookups, slSanitizeRows, slSendRows, syncAll } from './domain.js';
 import { snapSharePart } from '../core/snap.js';
 import { motionFill } from './motion.js';
@@ -24,7 +24,7 @@ import { scShare, deleteStudent, doYearTransition, openAddDonor, saveNewDonor, o
          renderScAnnual, renderStudentPanel,
          openStudentEdit, saveNewStudent, saveStudentSettings, scClsChanged, screenStudentHTML, studentArchiveToggle,
          studentBack, studentOpen, studentSearch, tpAddRow, tpRemoveRow } from './screens/student.js';
-import { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, payOpen, payPick, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnMethodPick } from './screens/txn.js';
+import { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, payOpen, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnMethodPick } from './screens/txn.js';
 
 // ── החיווט ──
 // החיווט נמסר בשומרי קריאה — ה-CFG מוגדרים בהמשך, והשומר קורא אותם בזמן הקריאה ולא בזמן המסירה.
@@ -237,16 +237,10 @@ var DOM_ACTIONS = {
   'donor-open-add':          function () { openAddDonor(); },
   'student-settings-save':   function () { return runSave(saveStudentSettings, MSG_SAVED); },
   'pay-new':                 function () { payOpen(); },
-  'pay-st':                  function (el) { payPick(el); },
-  'step-next':               function () { return stepNext(); },
-  'step-back':               function () { stepBack(); },
-  'step-go':                 function (el) { stepGo(el); },
-  'step-again':              function () { stepAgain(); },
-  'step-close':              function () { stepsClose(); },
   'tuition-save':            function (el) { return runSave(function () { return saveDefaultTuition(el); }); },
 };
 
-Object.assign(DOM_ACTIONS, GAUTH_ACTIONS);
+Object.assign(DOM_ACTIONS, GAUTH_ACTIONS, STEPS_ACTIONS);
 actWire(DOM_ACTIONS);
 
 // הלשוניות במעטפת הסטטית — האייקון נכנס מכאן, כי index.html אינו נושא את הסט.

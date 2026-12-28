@@ -27,6 +27,7 @@ var PATHS = {
   del:      '<path d="M4.5 6.5h15"/><path d="M9.5 6.5v-2h5v2"/><path d="M6.5 6.5l1 13h9l1-13"/><path d="M10.5 10.5v6M13.5 10.5v6"/>',
   star:     '<path d="M12 3l2.7 5.6 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100-4.400-4.300 6.100-.9z"/>',
   close:    '<path d="M6 6l12 12M18 6L6 18"/>',
+  date:     '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   check:    '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   archive:  '<path d="M3.5 4.5h17v4h-17z"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M10 12.5h4"/>',
   cycle:    '<path d="M19.5 12a7.5 7.5 0 0 1-13.1 5"/><path d="M4.5 12a7.5 7.5 0 0 1 13.1-5"/><path d="M17.6 3.5V7h-3.5"/><path d="M6.4 20.5V17h3.5"/>',
@@ -54,6 +55,7 @@ var icon = iconSet(PATHS);
 shellIcon('close', icon('close')); // ✕ של המעטפת והליבה — מהסט של האפליקציה
 shellIcon('refresh', icon('refresh')); // באנר העדכון
 shellIcon('share', icon('share')); // ייצוא התמונה (core/snap.js)
+['prev', 'next'].forEach(function (n) { shellIcon(n, icon(n)); }); shellIcon('date', icon('date')); // הרישום בשלבים (core/steps.js)
 ['good', 'bad', 'warn', 'off', 'wait'].forEach(function (n) { shellIcon(n, icon(n)); }); // אייקוני המצב
 ['bell', 'user', 'power', 'logout', 'plus', 'save'].forEach(function (n) { shellIcon(n, icon(n)); }); // הכניסה והמשתמשים וההתראות
 
