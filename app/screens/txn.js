@@ -164,15 +164,14 @@ function methodIco(m){return isCreditValue(m)?'repeat':isDebtValue(m)?'repeatBac
 
 function txnDay(d){var p=String(d||'').split('-');return p.length<3?(d||'—'):p[2]+'.'+p[1]+'.'+p[0];}
 
-// «קבלה» — רכיב הליבה (receiptHTML), ביומן ובכרטיס התלמיד: השם ביומן, וההערה מתחתיו · ובסוף השורה — עריכה (תאריך · סכום · אמצעי · הערה, ומחיקה).
+// «קבלה» — רכיב הליבה (receiptHTML), ביומן ובכרטיס התלמיד: השם ביומן, וההערה מתחתיו · ולחיצה על השורה — עריכה (תאריך · סכום · אמצעי · הערה, ומחיקה).
 // זיכוי מיתרה — במסגרת מקווקוות בגוון הזיכוי, והסכום בכחול; והמראה שלו, חוב שעבר — באדום.
 function txnListHTML(txns,withName){
   return receiptHTML(txns.map(function(t){
     var cr=isCreditTxn(t),db=isDebtTxn(t),meth=cr?CREDIT_METHOD:db?DEBT_METHOD:(t.payment_method||'');
     var st=withName?S.STUDENTS.find(function(s){return idEq(s.client_id,t.student_client_id);}):null;
     var who=withName?'<span class="student-name">'+esc(st?st.name:'#'+t.student_client_id)+'</span>'+pendTxnTag(t):'';
-    return {date:t.txn_date,dateText:txnDay(t.txn_date),n:t.amount,who:who,sub:(t.note?esc(t.note):'')+(withName?'':pendTxnTag(t)),method:methodShort(meth),ico:icon(methodIco(meth)),dashed:cr||db,cls:cr?'credit':db?'debt':'',
-      tail:'<button class="txn-x" data-act="txn-edit" data-id="'+esc(t.client_id)+'" aria-label="עריכת התשלום" title="עריכת התשלום">'+icon('edit')+'</button>'};
+    return {date:t.txn_date,dateText:txnDay(t.txn_date),n:t.amount,who:who,sub:(t.note?esc(t.note):'')+(withName?'':pendTxnTag(t)),method:methodShort(meth),ico:icon(methodIco(meth)),dashed:cr||db,cls:cr?'credit':db?'debt':'',act:'txn-edit',id:t.client_id,title:'עריכת התשלום'};
   }));
 }
 

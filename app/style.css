@@ -364,10 +364,6 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .rc.debt{--rc-dash:var(--bad)}
 .rc.debt .rc-amt,.rc.debt .rc-who small .ico{color:var(--bad)}
 .rc-who .student-name{font:inherit}
-.txn-x{background:none;border:none;color:var(--brand-ink);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
-.txn-x .ico{width:18px;height:18px}
-.txn-x:focus-visible{outline:2px solid var(--brand-fill);outline-offset:1px}
-@media (hover:hover){.txn-x:hover{background:var(--brand-soft)}}
 .txn-filter{width:160px}
 .txn-save{width:100%;justify-content:center}
 /* ── כרטיס תלמיד ── */
@@ -545,7 +541,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .snap-hd small{display:block;color:var(--text-3);font-size:var(--fs-2)}
 .snap-hd h2{font-size:var(--fs-6);color:var(--brand-ink);margin:var(--sp-1) 0}
 .snap-card{margin:0;box-shadow:none;padding:var(--sp-5)}
-.snap .txn-x,.snap .credit-sub{display:none}
+.snap .rc-chev,.snap .credit-sub{display:none}
 .snap .table-scroll{overflow:visible}
 .snap-sub-t{font-size:var(--fs-4);font-weight:800;color:var(--text);margin:0 0 var(--sp-3)}
 .snap-foot{margin-top:var(--sp-4);text-align:center;font-size:var(--fs-2);font-weight:700;color:var(--text-3)}
