@@ -304,7 +304,8 @@ function renderDash(){
   var disc=defT>0?discPct(defT-perT,defT):null,de=document.getElementById('dk-disc');
   motionSet('dk-disc',disc,function(v){
     de.textContent=v===null?'—':(v===disc?disc:v.toFixed(1))+'%';
-    var dc=document.getElementById('dk-dcard'),p=v===null?0:Math.max(0,Math.min(100,v/DISCOUNT_GOAL*100)),st=v===null?'':' '+stageCls(p);
+    // ירוק — רק משהושג היעד כולו (10% ומעלה), ולא מ-90% ממנו כמו בגבייה
+    var dc=document.getElementById('dk-dcard'),p=v===null?0:Math.max(0,Math.min(100,v/DISCOUNT_GOAL*100)),st=v===null?'':' '+stageCls(p<100?Math.min(p,89):p);
     dc.style.setProperty('--p',p);dc.className='kpi-card kpi-disc'+st;de.parentNode.className='ring'+st;
   });
   de.parentNode.title=disc===null?'':'הנחה בכרטיסים ‎'+fmt(Math.round(defT-perT))+'‎ מתוך ‎'+fmt(defT)+'‎ לפי שכר ברירת המחדל';
