@@ -190,10 +190,9 @@ function lineHTML(rows){
   var pts=[];rows.forEach(function(r,i){if(r.on)pts.push([x(i),y(r.p),r]);});
   if(!pts.length)return '<p class="empty">עדיין אין גבייה בשנה זו</p>';
   function path(l){return l.map(function(q,i){if(!i)return 'M'+q[0]+' '+q[1];var o=l[i-1],m=(q[0]+o[0])/2;return 'C'+m+' '+o[1]+' '+m+' '+q[1]+' '+q[0]+' '+q[1];}).join('');}
-  // מה שהתקבל, ומה שנרשם מראש לחודשים הבאים — באותו עיצוב, ובלי קו ביניהם: המעבר אינו ירידה בגבייה.
-  var seg=[pts.filter(function(q){return !q[2].ahead;}),pts.filter(function(q){return q[2].ahead;})].map(function(l){
-    if(l.length<2)return '';var d=path(l);
-    return '<path class="lc-area" d="'+d+'L'+l[l.length-1][0]+' 100L'+l[0][0]+' 100Z"/><path class="lc-line" d="'+d+'"/>';}).join('');
+  // הרקע רציף לאורך כל החודשים; והקו — מה שהתקבל, ומה שנרשם מראש לחודשים הבאים, בלי קו ביניהם: המעבר אינו ירידה בגבייה.
+  var seg=pts.length<2?'':'<path class="lc-area" d="'+path(pts)+'L'+pts[pts.length-1][0]+' 100L'+pts[0][0]+' 100Z"/>'+
+    [false,true].map(function(a){var l=pts.filter(function(q){return !!q[2].ahead===a;});return l.length<2?'':'<path class="lc-line" d="'+path(l)+'"/>';}).join('');
   return '<div class="lc" role="img" aria-label="אחוז הגבייה החודשי מול יעד הגבייה"><i class="lc-goal" style="--y:'+y(COLLECT_GOAL)/100+'"><small>יעד '+COLLECT_GOAL+'%</small></i><div class="lc-scroll"><div class="lc-in"><div class="lc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
     seg+'</svg>'+
     // הכיתוב מעל הנקודה; ובשפל שבקו — מתחתיה, כדי שהקו לא יעבור עליו.
