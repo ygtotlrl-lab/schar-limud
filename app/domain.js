@@ -225,6 +225,9 @@ function pendingCid(slot, fp){
 
 function releaseCid(slot){ delete _pendingCid[slot]; }
 
+// ראשי התיבות של השם — בעיגול שבאריח, בארכיון ובבחירת התלמיד
+function stuInitials(name){var p=String(name||'?').trim().split(/\s+/);return (p[0]||'?').charAt(0)+(p[1]?p[1].charAt(0):'');}
+
 function fmt(n){return Number(n||0).toLocaleString('he-IL');}
 
 function acadYearOf(s){var d=dayNoon(String(s));return d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;}
@@ -555,7 +558,7 @@ export { _slPushOf, acadMonthKey, acadYearHeb,
          enrollText, ensureSystemMethods, fmt, hasCreditItem, hasDebtItem, isCreditTxn, isDebtTxn, isDebtValue, studentDebtIn, studentCreditIn,
          isCreditValue, monthKeyLabel, monthKeyOf, monthLabel, pcCascadeDelete, pendLkTag, pendStuKey, pendStuTag, pendTxnTag,
          pendingCid, PER, releaseCid, slApplyMirror, slHandledToggle, slKeyOf, slLookups,
-         slLocalWrite, periodText, periodsProblem, slPeriods, slStudentGroups, cycleLabel, slArchiveGroups, slCycleFor, slCycleOf, slSchoolYear, slYearApply, slYearPlan,
+         slLocalWrite, stuInitials, periodText, periodsProblem, slPeriods, slStudentGroups, cycleLabel, slArchiveGroups, slCycleFor, slCycleOf, slSchoolYear, slYearApply, slYearPlan,
          studentArchived,
          studentTuition, slTuitionPeriods, monthKeyAdd, slSanitizeRows, slSendRows, slSortTxns, slSortTxnsLogged, slSortYears,
          studentCredit, studentHandled, studentInMonth, syncAll };

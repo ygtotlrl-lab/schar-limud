@@ -12,7 +12,7 @@ import { icon } from '../icons.js';
 import { snapShare } from '../../core/snap.js';
 import { stIcon } from '../../core/icons.js';
 import { bar } from '../../core/chart.js';
-import { acadMonthKey, acadYearHeb, acadYearOf, calcDistribution, isCreditTxn, isDebtTxn, slDefaultTuition, cycleLabel, distCredit, fmt,
+import { stuInitials, acadMonthKey, acadYearHeb, acadYearOf, calcDistribution, isCreditTxn, isDebtTxn, slDefaultTuition, cycleLabel, distCredit, fmt,
          monthKeyLabel, monthKeyOf, monthLabel, pcCascadeDelete, pendStuTag, pendingCid,
          PER, periodText, periodsProblem, releaseCid, slArchiveGroups, slCycleFor,
          slCycleOf, slLocalWrite, slPeriods, slSchoolYear, slYearApply, slYearPlan,
@@ -67,7 +67,6 @@ function screenStudentHTML() {
 // אריח לכל תלמיד, כמו הכרטיסים בגיוס — אחד בשורה בטלפון, שניים מ-640px ושלושה מ-900px: עיגול «טופל» בראשו (לחיצה מסמנת בלי לפתוח) ·
 // שם, ומתחתיו מצב החודש · יתרת זכות · פס «בפועל / צפי» של השנה עד החודש הזה, והסכומים. בארכיון — ראשי התיבות במקום העיגול, והשיעור.
 // המחזור והתקופות — בכרטיס בלבד. הכרטיס נפתח בחלון משלו מעל הרשימה.
-function stuInitials(name){var p=String(name||'?').trim().split(/\s+/);return (p[0]||'?').charAt(0)+(p[1]?p[1].charAt(0):'');}
 function curMonth(){return dayNoon(dayToday()).getMonth();}
 // מצב החודש — מהחלוקה שבכרטיס: התשלומים נפרסים מתחילת השנה, ולכן החודש הנוכחי מראה מה חסר עד היום.
 function stuMonthState(d){

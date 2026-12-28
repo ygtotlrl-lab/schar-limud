@@ -9,9 +9,10 @@ import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, comboFocus, comboInput, comboMore, comboPick, dragCancel, dragDown, dragMove, dragUp,
          esc, modalDismiss, shellBare, swApply, swHideUpdate, toast } from '../core/ui.js';
-import { KV_TABLE, MSG_CHANGE_NOT_SAVED, PUSH_TABLES, SL_NEVER_MIRROR_SETTINGS, MSG_STUDENT_ADDED, MSG_DONOR_ADDED, MSG_TXN_SAVED } from './constants.js';
+import { KV_TABLE, MSG_CHANGE_NOT_SAVED, PUSH_TABLES, SL_NEVER_MIRROR_SETTINGS, MSG_STUDENT_ADDED, MSG_DONOR_ADDED } from './constants.js';
 import { S, shell } from './state.js';
 import { icon } from './icons.js';
+import { stepAgain, stepBack, stepGo, stepNext, stepsClose } from './steps.js';
 import { _slPushOf, ensureSystemMethods, PER, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, slLookups, slSanitizeRows, slSendRows, syncAll } from './domain.js';
 import { snapSharePart } from '../core/snap.js';
 import { motionFill } from './motion.js';
@@ -23,8 +24,7 @@ import { scShare, deleteStudent, doYearTransition, openAddDonor, saveNewDonor, o
          renderScAnnual, renderStudentPanel,
          openStudentEdit, saveNewStudent, saveStudentSettings, scClsChanged, screenStudentHTML, studentArchiveToggle,
          studentBack, studentOpen, studentSearch, tpAddRow, tpRemoveRow } from './screens/student.js';
-import { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, saveTxn, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnMethodPick,
-         updateDropdowns } from './screens/txn.js';
+import { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, payOpen, payPick, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnMethodPick } from './screens/txn.js';
 
 // ── החיווט ──
 // החיווט נמסר בשומרי קריאה — ה-CFG מוגדרים בהמשך, והשומר קורא אותם בזמן הקריאה ולא בזמן המסירה.
@@ -174,7 +174,7 @@ S.SB = sbWatch(supabase.createClient(self.APP.supabase.url,self.APP.supabase.key
 // מסך ההגדרות מרונדר רק כשהפאנל פעיל — אחרת כל סנכרון בונה רשימות שאיש אינו רואה.
 function saveRefresh(){ refreshUI(); }
 
-function refreshUI(){navHead();updateDropdowns();renderDash();renderTxnLog();renderStudentPanel();
+function refreshUI(){navHead();renderDash();renderTxnLog();renderStudentPanel();
   var sp=document.getElementById('panel-settings');
   if(sp&&sp.classList.contains('active'))renderSettingsLists();}
 
@@ -236,7 +236,13 @@ var DOM_ACTIONS = {
   'dash-notes-open':         function () { dashNotesToggle(); },
   'donor-open-add':          function () { openAddDonor(); },
   'student-settings-save':   function () { return runSave(saveStudentSettings, MSG_SAVED); },
-  'txn-save':                function () { return runSave(saveTxn, MSG_TXN_SAVED); },
+  'pay-new':                 function () { payOpen(); },
+  'pay-st':                  function (el) { payPick(el); },
+  'step-next':               function () { return stepNext(); },
+  'step-back':               function () { stepBack(); },
+  'step-go':                 function (el) { stepGo(el); },
+  'step-again':              function () { stepAgain(); },
+  'step-close':              function () { stepsClose(); },
   'tuition-save':            function (el) { return runSave(function () { return saveDefaultTuition(el); }); },
 };
 

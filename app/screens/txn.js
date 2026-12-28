@@ -1,51 +1,23 @@
 // app/screens/txn.js — מסך התשלומים
 import { MSG_DELETE, MSG_SAVED_LOCAL, dayToday, readNum } from '../../core/util.js';
-import { idEq, schedulePush, tombKill } from '../../core/sync.js';
+import { idEq, runSave, schedulePush, tombKill } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
-import { amtSet, ask, closeModal, comboDef, comboHTML, comboSet, comboValue, esc, methodGridHTML, methodIcon, methodPick, openModal, receiptHTML, toast } from '../../core/ui.js';
+import { ask, closeModal, comboDef, comboHTML, comboValue, esc, methodGridHTML, methodIcon, methodPick, openModal, receiptHTML, toast } from '../../core/ui.js';
 import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, LK_METHOD, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY,
          MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
          MSG_PAY_SAVE_FAIL, MSG_PICK_DATE,
-         MSG_PICK_STUDENT_PLAIN, TXN_FILTER_ALL, TTL_TXN_EDIT } from '../constants.js';
+         TXN_FILTER_ALL, MSG_TXN_SAVED, TTL_TXN_EDIT } from '../constants.js';
+import { stepNext, stepsOpen } from '../steps.js';
 import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
-import { acadYearHeb, acadYearOf, hasCreditItem, hasDebtItem, isCreditTxn, isCreditValue, isDebtTxn, isDebtValue, pendTxnTag, pendingCid, releaseCid,
-         slLocalWrite, slLookups, slSortTxns, slSortTxnsLogged, studentInMonth, studentTuition } from '../domain.js';
+import { acadYearHeb, acadYearOf, fmt, hasCreditItem, hasDebtItem, isCreditTxn, isCreditValue, isDebtTxn, isDebtValue, pendTxnTag, pendingCid, releaseCid,
+         slLocalWrite, slLookups, slSortTxns, slSortTxnsLogged, slStudentGroups, stuInitials, studentInMonth, studentTuition } from '../domain.js';
 
 function screenTxnHTML() {
   return `
-<div id="panel-txn" class="panel" data-ks-area>
-  <div class="card">
-    <div class="card-hdr"><h3>הוספת תשלום</h3></div>
-    <div class="card-body" data-ks>
-      <div class="frm-row">
-        <label>תלמיד</label>
-        ${comboHTML('student', { id: 'txn-student', label: 'הקלד לחיפוש', placeholder: 'הקלד לחיפוש...' })}
-      </div>
-      <div class="frm-2">
-        <div class="frm-row">
-          <label for="txn-amount">סכום</label>
-          <input id="txn-amount" type="text" inputmode="decimal" placeholder="0" data-amt>
-        </div>
-        <div class="frm-row">
-          <label for="txn-date">תאריך</label>
-          <input id="txn-date" type="date">
-        </div>
-      </div>
-      <div class="frm-row">
-        <span class="frm-lbl" id="txn-method-lbl">אמצעי תשלום</span>
-        <input id="txn-method" type="hidden" value="">
-        <div id="txn-method-chips"></div>
-        <div id="txn-method-hint" class="hidden credit-sub"></div>
-      </div>
-      <div class="frm-row">
-        <label for="txn-note">הערה</label>
-        <input id="txn-note" type="text" placeholder="הערה (לא חובה)">
-      </div>
-      <button class="txn-save btn" data-act="txn-save" data-ksave>${icon('save')}שמירה</button>
-    </div>
-  </div>
+<div id="panel-txn" class="panel">
+  <button class="btn pay-new" data-act="pay-new">הוספת תשלום</button>
   <div class="card">
     <div class="card-hdr">
       <h3>יומן תשלומים</h3>
@@ -59,12 +31,6 @@ function screenTxnHTML() {
 
 function studentOpts(a){return a.map(function(s){return{value:s.client_id,label:s.name};});}
 
-// תשלום נרשם לתלמיד פעיל בלבד; הסינון ביומן — לכל תלמיד, ו«כולם» הוא ערך ריק.
-// בחירת תלמיד קובעת את הסכום בשכר הלימוד שלו בכל בחירה — ערך שנשאר מתלמיד קודם הוא סכום שגוי שנראה נכון.
-comboDef('student',{val:true,items:function(){return studentOpts(S.STUDENTS.filter(function(s){return studentInMonth(s);}));},pick:function(it){
-  var at=document.getElementById('txn-amount'),st=it?S.STUDENTS.find(function(s){return idEq(s.client_id,it.value);}):null;
-  if(at)amtSet(at,st?(studentTuition(st)||''):'');
-}});
 comboDef('txn-filter',{val:true,items:function(){return [{value:'',label:TXN_FILTER_ALL}].concat(studentOpts(S.STUDENTS));},pick:function(){renderTxnLog();}});
 
 // אמצעי התשלום — כפתורים עגולים עם אייקון ושם מתחתיו, ולחיצה על הנבחר מבטלת אותו (האמצעי אינו חובה); הערך בשדה הנסתר txn-method.
@@ -80,24 +46,60 @@ function methodGrid(target,cur){
 }
 // השם שמוצג לאמצעי — הקצר לשני סעיפי המערכת, ושאר האמצעים כשמם; לרשת ול«קבלה».
 function methodShort(m){return isCreditValue(m)?BAL_CREDIT:isDebtValue(m)?BAL_DEBT:m;}
-function txnMethodChips(){
-  document.getElementById('txn-method-chips').innerHTML=methodGrid('txn-method',document.getElementById('txn-method').value);
-}
 
-// בחירה — בליבה; וההערה שמתחת מתעדכנת לפי האמצעי (זיכוי מיתרה).
-function txnMethodPick(el){
-  var h=methodPick(el);if(!h)return;
-  if(h.id==='txn-method')txnMethodHint();
+// ── הוספת תשלום — בשלבים, כמו בבנק (app/steps.js): תלמיד · סכום · אמצעי · תאריך והערה · אישור ──
+function payStudent(d){return S.STUDENTS.find(function(s){return idEq(s.client_id,d.sid);})||null;}
+// תשלום נרשם לתלמיד פעיל בלבד, מקובץ לפי שיעור; לחיצה על תלמיד בוחרת אותו ועוברת לסכום.
+function payListHTML(d,q){
+  var list=S.STUDENTS.filter(function(s){return studentInMonth(s)&&(!q||s.name.indexOf(q)>=0);});
+  return slStudentGroups(list).map(function(g){
+    return '<h4>'+esc(g.label)+'</h4>'+g.rows.map(function(s){
+      return '<button type="button" class="pay-st'+(idEq(s.client_id,d.sid)?' is-on':'')+'" data-act="pay-st" data-id="'+esc(s.client_id)+'"><span class="stu-av" aria-hidden="true">'+esc(stuInitials(s.name))+'</span><b>'+esc(s.name)+'</b>'+icon('next')+'</button>';
+    }).join('');
+  }).join('')||'<div class="empty">אין תלמיד התואם את החיפוש</div>';
 }
-
-function updateDropdowns(){
-  txnMethodChips();
-  var dt=document.getElementById('txn-date');if(!dt.value)dt.value=dayToday();
-  txnMethodHint();
+function payVal(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+var PAY={
+  title:'הוספת תשלום',okLab:'אישור התשלום',againLab:'תשלום נוסף',
+  sub:function(d){var s=payStudent(d);return s?s.name+(d.amount>0&&d.seen?' · '+fmt(d.amount)+' ₪':''):'';},
+  steps:[
+    {key:'student',lab:'תלמיד',pick:true,
+      html:function(d){return '<input id="pay-q" class="steps-f" type="search" autocomplete="off" placeholder="חיפוש" aria-label="חיפוש תלמיד"><div id="pay-list" class="pay-list">'+payListHTML(d,'')+'</div>';},
+      wire:function(root,d){document.getElementById('pay-q').addEventListener('input',function(){document.getElementById('pay-list').innerHTML=payListHTML(d,this.value.trim());});},
+      sum:function(d){return [['תלמיד',payStudent(d).name]];}},
+    {key:'amount',lab:'סכום',
+      html:function(d){return '<div class="steps-amt"><input id="pay-amount" data-amt data-first type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום" value="'+esc(d.amount||'')+'"></div>';},
+      read:function(d){d.amount=readNum(document.getElementById('pay-amount'),0);d.seen=true;},
+      check:function(d){return d.amount>0?'':MSG_NEED_AMOUNT;},
+      sum:function(d){return [['סכום',fmt(d.amount)+' ₪']];}},
+    {key:'method',lab:'אמצעי תשלום',
+      html:function(d){return '<input id="pay-method" type="hidden" value="'+esc(d.method)+'">'+methodGrid('pay-method',d.method)+'<div id="pay-method-hint" class="hidden credit-sub"></div>';},
+      wire:function(){payMethodHint();},
+      read:function(d){d.method=payVal('pay-method');},
+      sum:function(d){return [['אמצעי תשלום',methodShort(d.method)||'—']];}},
+    {key:'more',lab:'תאריך והערה',
+      html:function(d){return '<label class="steps-l" for="pay-date">תאריך</label><input id="pay-date" class="steps-f" type="date" value="'+esc(d.date)+'"><label class="steps-l" for="pay-note">הערה</label><input id="pay-note" class="steps-f" type="text" autocomplete="off" placeholder="לא חובה" value="'+esc(d.note)+'">';},
+      read:function(d){d.date=payVal('pay-date');d.note=payVal('pay-note');},
+      check:function(d){return d.date?'':MSG_PICK_DATE;},
+      sum:function(d){return [['תאריך',txnDay(d.date)]].concat(d.note?[['הערה',d.note]]:[]);}}],
+  save:function(d){var ok=false;return runSave(function(){ok=payWrite(d);return ok||undefined;}).then(function(){return ok;});},
+  done:function(d){return '<h2>'+(navigator.onLine?MSG_TXN_SAVED:MSG_SAVED_LOCAL)+'</h2><div class="steps-big">'+esc(fmt(d.amount))+' ₪</div><p>'+esc([payStudent(d).name,methodShort(d.method)].filter(Boolean).join(' · '))+'</p>';},
+  again:payNew
+};
+// «תשלום נוסף» — התאריך נשאר, והשאר ריק
+var payDate='',payD=null;
+function payNew(){return payD={sid:'',amount:0,method:'',date:payDate||dayToday(),note:''};}
+function payOpen(){payDate='';stepsOpen(PAY,payNew());}
+// בחירת תלמיד קובעת את הסכום בשכר הלימוד שלו בכל בחירה — ערך שנשאר מתלמיד קודם הוא סכום שגוי שנראה נכון.
+function payPick(el){
+  var id=el.getAttribute('data-id');
+  if(!idEq(id,payD.sid)){payD.sid=id;payD.amount=studentTuition(payStudent(payD))||0;payD.seen=false;}
+  stepNext();
 }
-
-function txnMethodHint(){
-  var sel=document.getElementById('txn-method'),h=document.getElementById('txn-method-hint');
+// בחירה — בליבה; וההערה שמתחת מתעדכנת לפי האמצעי (יתרה משנה קודמת).
+function txnMethodPick(el){var h=methodPick(el);if(h&&h.id==='pay-method')payMethodHint();}
+function payMethodHint(){
+  var sel=document.getElementById('pay-method'),h=document.getElementById('pay-method-hint');
   if(!sel||!h)return;
   var on=isCreditValue(sel.value),db=isDebtValue(sel.value);
   h.classList.toggle('hidden',!on&&!db);
@@ -107,20 +109,14 @@ function txnMethodHint(){
 
 // ── תשלומים — רישום, יומן ומחיקה רכה ──
 // אין לחסום רישום כשאין רשת — חסימה כזו מבטלת את מה שהכתיבה המקומית-תחילה באה לאפשר.
-async function saveTxn(){
-  var sid=comboValue('txn-student'),date=document.getElementById('txn-date').value,amount=readNum(document.getElementById('txn-amount'), 0),method=document.getElementById('txn-method').value,note=document.getElementById('txn-note').value.trim();
-  if(!sid){toast(MSG_PICK_STUDENT_PLAIN, null, 'bad');return;}if(!date){toast(MSG_PICK_DATE, null, 'bad');return;}if(!amount||amount<=0){toast(MSG_NEED_AMOUNT, null, 'bad');return;}
-  // client_id נוצר במכשיר ונקשר לתוכן הטופס — שליחה חוזרת מעדכנת את אותה שורה ואינה מכפילה תשלום.
-  var cid=pendingCid('txn',[sid,date,amount,method,note].join(' '));
-  var row={client_id:cid,student_client_id:sid,txn_date:date,amount:amount,payment_method:method||null,note:note||null,deleted:false,deleted_at:null,deleted_by:null};
+function payWrite(d){
+  // client_id נוצר במכשיר ונקשר לתוכן — שליחה חוזרת מעדכנת את אותה שורה ואינה מכפילה תשלום.
+  var cid=pendingCid('txn',[d.sid,d.date,d.amount,d.method,d.note].join(' '));
+  var row={client_id:cid,student_client_id:d.sid,txn_date:d.date,amount:d.amount,payment_method:d.method||null,note:d.note||null,deleted:false,deleted_at:null,deleted_by:null};
   // כשל כתיבה מקומית עוצר כאן ברעש — בכסף אסור להציג «נשמר» על משהו שלא נכתב.
-  if(!slLocalWrite('sl_transactions',row)){toast(MSG_PAY_SAVE_FAIL,5000, 'bad');return;}
+  if(!slLocalWrite('sl_transactions',row)){toast(MSG_PAY_SAVE_FAIL,5000, 'bad');return false;}
   releaseCid('txn');
-  // הטופס מתרוקן לתשלום הבא — תלמיד, סכום, אמצעי והערה; התאריך נשאר.
-  comboSet('txn-student',null);
-  document.getElementById('txn-method').value='';
-  document.getElementById('txn-note').value='';
-  txnMethodChips();txnMethodHint();
+  payDate=d.date;
   return true;
 }
 
@@ -231,4 +227,4 @@ function deleteTxn(key){ask(MSG_DELETE,MSG_DEL_TXN_BODY,MSG_DELETE, null, null, 
   schedulePush();
 });}
 
-export { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, saveTxn, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnListHTML, txnMethodPick, updateDropdowns };
+export { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, payOpen, payPick, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnListHTML, txnMethodPick };
