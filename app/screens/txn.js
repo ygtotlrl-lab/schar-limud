@@ -107,8 +107,8 @@ function payMethodHint(){
   if(!sel||!h)return;
   var on=isCreditValue(sel.value),db=isDebtValue(sel.value);
   h.classList.toggle('hidden',!on&&!db);
-  if(on)h.innerHTML='<span class="credit-mark">'+stIcon(icon('repeat'))+esc(CREDIT_METHOD)+'</span> — '+HINT_CREDIT+' '+HINT_NOT_INCOME;
-  else if(db)h.innerHTML='<span class="debt-mark">'+stIcon(icon('repeatBack'))+esc(DEBT_METHOD)+'</span> — '+HINT_DEBT+' '+HINT_NOT_INCOME;
+  if(on)h.innerHTML='<span class="credit-mark">'+stIcon(icon('balCredit'))+esc(CREDIT_METHOD)+'</span> — '+HINT_CREDIT+' '+HINT_NOT_INCOME;
+  else if(db)h.innerHTML='<span class="debt-mark">'+stIcon(icon('balDebt'))+esc(DEBT_METHOD)+'</span> — '+HINT_DEBT+' '+HINT_NOT_INCOME;
 }
 
 // ── תשלומים — רישום, יומן ומחיקה רכה ──
@@ -158,8 +158,8 @@ function txnArchPaint(){
 }
 
 // אייקון לאמצעי התשלום — לפי מילה בשם, כי הרשימה נערכת בהגדרות (כמו בגיוס).
-// האייקון של אמצעי — הזיכוי מיתרה ב-repeat, והחוב שעבר — בחצים ההפוכים (repeatBack), ושאר האמצעים לפי השם; אחד לבורר ולקבלה.
-function methodIco(m){return isCreditValue(m)?'repeat':isDebtValue(m)?'repeatBack':methodIcon(m);}
+// האייקון של אמצעי — הזיכוי מיתרה בפלוס בעיגול (balCredit), והחוב שעבר — במינוס (balDebt), ושאר האמצעים לפי השם; אחד לבורר ולקבלה.
+function methodIco(m){return isCreditValue(m)?'balCredit':isDebtValue(m)?'balDebt':methodIcon(m);}
 
 function txnDay(d){var p=String(d||'').split('-');return p.length<3?(d||'—'):p[2]+'.'+p[1]+'.'+p[0];}
 

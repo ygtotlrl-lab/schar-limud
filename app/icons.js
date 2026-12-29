@@ -45,8 +45,9 @@ var PATHS = {
   cheque:   '<rect x="3" y="6.5" width="18" height="11" rx="2"/><path d="M6.5 14.5c1.2-1.8 2.3-1.8 3 0s1.8 1.8 3 0"/><path d="M14.5 10.5h3.5"/>',
   phone:    '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>',
   repeat:   '<path d="M17 4l3 3-3 3"/><path d="M20 7H9a5 5 0 0 0-5 5"/><path d="M7 20l-3-3 3-3"/><path d="M4 17h11a5 5 0 0 0 5-5"/>',
-  // החצים של הזיכוי בכיוון ההפוך — האייקון של החוב שעבר משנה קודמת
-  repeatBack: '<path d="M7 4L4 7l3 3"/><path d="M4 7h11a5 5 0 0 1 5 5"/><path d="M17 20l3-3-3-3"/><path d="M20 17H9a5 5 0 0 1-5-5"/>',
+  // יתרת זכות ויתרת חובה שעברו משנה קודמת — פלוס ומינוס בעיגול, כמו בהסבר שבלוח הבקרה
+  balCredit: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  balDebt:  '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
   lock:     '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
 };
 
