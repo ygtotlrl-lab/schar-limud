@@ -7,7 +7,7 @@ import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_M
          MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
          MSG_PAY_SAVE_FAIL, MSG_PICK_DATE,
          TXN_FILTER_ALL, MSG_TXN_SAVED, TTL_TXN_EDIT, MSG_PICK_STUDENT } from '../constants.js';
-import { stepsBad, stepsDay, stepsDress, stepsFaces, stepsField, stepsForm, stepsList, stepsOpen } from '../../core/steps.js';
+import { stepsBad, stepsDay, stepsDress, stepsFaces, stepsField, stepsForm, stepsList, stepsNote, stepsOpen, stepsWhen } from '../../core/steps.js';
 import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
@@ -86,8 +86,8 @@ var PAY_STEPS=[
     html:function(d){
       var t=studentTuition(payStudent(d));
       return stepsField('כמה שולם?','<input id="pay-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="'+esc(d.amount||'')+'">',t?'שכר הלימוד '+fmt(t)+' ₪':'')
-        +stepsField('מתי?','<input id="pay-date" type="date" value="'+esc(d.date)+'">')
-        +stepsField('הערה','<input id="pay-note" type="text" autocomplete="off" placeholder=" " value="'+esc(d.note)+'">');
+        +stepsWhen('pay-date',d.date)
+        +stepsNote('pay-note',d.note);
     },
     read:function(d){d.amount=readNum(document.getElementById('pay-amount'),0);d.date=payVal('pay-date');d.note=payVal('pay-note');},
     check:function(d){
@@ -197,8 +197,8 @@ function openTxnEdit(key){
   editArch=!!document.getElementById('txn-arch');
   var body='<div data-ks>'+stepsForm(
     stepsField('כמה שולם?','<input id="te-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="'+esc(t.amount)+'">')
-    +stepsField('מתי?','<input id="te-date" type="date" value="'+esc(t.txn_date||'')+'">')
-    +stepsField('הערה','<input id="te-note" type="text" autocomplete="off" placeholder=" " value="'+esc(t.note||'')+'">')
+    +stepsWhen('te-date',t.txn_date)
+    +stepsNote('te-note',t.note)
     +'<input id="te-method" type="hidden" value="'+esc(cur)+'">'+methodGrid('te-method',cur))+'</div>';
   var foot='<button class="btn out" data-act="txn-edit-close">ביטול</button>'
     +'<button class="btn danger" data-act="txn-del" data-id="'+esc(t.client_id)+'">מחיקה</button>'
