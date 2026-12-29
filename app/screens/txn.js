@@ -2,7 +2,7 @@
 import { MSG_DELETE, MSG_SAVED_LOCAL, dayToday, readNum } from '../../core/util.js';
 import { idEq, runSave, schedulePush, tombKill } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
-import { ask, closeModal, comboDef, comboHTML, comboValue, esc, methodGridHTML, methodIcon, methodPick, openModal, receiptHTML, toast } from '../../core/ui.js';
+import { ask, closeModal, comboDef, comboHTML, comboValue, esc, payExtra, payMethodsHTML, methodIcon, methodPick, openModal, receiptHTML, toast } from '../../core/ui.js';
 import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, LK_METHOD, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY,
          MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
          MSG_PAY_SAVE_FAIL, MSG_PICK_DATE,
@@ -34,15 +34,13 @@ function studentOpts(a){return a.map(function(s){return{value:s.client_id,label:
 comboDef('txn-filter',{val:true,items:function(){return [{value:'',label:TXN_FILTER_ALL}].concat(studentOpts(S.STUDENTS));},pick:function(){renderTxnLog();}});
 
 // אמצעי התשלום — כפתורים עגולים עם אייקון ושם מתחתיו, ולחיצה על הנבחר מבטלת אותו (האמצעי אינו חובה); הערך בשדה הנסתר txn-method.
-// הרשת — אחת לטופס התשלום ולעריכת תנועה; target — השדה הנסתר שמחזיק את הערך.
+// הרשת — של הליבה, אחת לטופס התשלום ולעריכת תנועה; target — השדה הנסתר שמחזיק את הערך.
 function methodGrid(target,cur){
-  var ml=slLookups(LK_METHOD).map(function(m){return m.label;});
-  // סעיף הזיכוי מוזרק תמיד, גם כשאינו ברשימה — אחרת מחיקה אחת בהגדרות משביתה בשקט את ניצול יתרת הזכות.
-  if(!hasCreditItem())ml.push(CREDIT_METHOD);
-  if(!hasDebtItem())ml.push(DEBT_METHOD);
-  // שני סעיפי המערכת — בשם הקצר ברשת (BAL_CREDIT · BAL_DEBT), כמו שאר האמצעים; הערך שנשמר — השם המלא.
-  return methodGridHTML({target:target,list:ml,cur:cur,label:'אמצעי התשלום',ico:function(l){return icon(methodIco(l));}})
-    .replace('<span>'+esc(CREDIT_METHOD)+'</span>','<span>'+BAL_CREDIT+'</span>').replace('<span>'+esc(DEBT_METHOD)+'</span>','<span>'+BAL_DEBT+'</span>');
+  // שני סעיפי המערכת — תמיד, גם כשאינם ברשימה: בלעדיהם מחיקה אחת בהגדרות משביתה בשקט את ניצול יתרת הזכות
+  var x=payExtra(slLookups(LK_METHOD).map(function(m){return m.label;}));
+  if(!hasCreditItem())x.push(CREDIT_METHOD);
+  if(!hasDebtItem())x.push(DEBT_METHOD);
+  return payMethodsHTML({target:target,cur:cur,extra:x,name:methodShort,ico:function(l){return icon(methodIco(l));}});
 }
 // השם שמוצג לאמצעי — הקצר לשני סעיפי המערכת, ושאר האמצעים כשמם; לרשת ול«קבלה».
 function methodShort(m){return isCreditValue(m)?BAL_CREDIT:isDebtValue(m)?BAL_DEBT:m;}
