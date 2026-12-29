@@ -63,7 +63,6 @@ function payListHTML(d,q){
 function payVal(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 var PAY={
   title:'הוספת תשלום',okLab:'מאשר תשלום',againLab:'תשלום נוסף',
-  sub:function(){return acadYearHeb(acadYearOf(dayToday()));},
   steps:function(){return PAY_STEPS;},
   save:function(d){var ok=false;return runSave(function(){ok=payWrite(d);return ok||undefined;}).then(function(){return ok;});},
   done:function(d){return {t:navigator.onLine?MSG_TXN_SAVED:MSG_SAVED_LOCAL,big:fmt(d.amount)+' ₪',sub:[payStudent(d).name,methodShort(d.method)].filter(Boolean).join(' · ')};},
@@ -72,7 +71,7 @@ var PAY={
 };
 var PAY_STEPS=[
   {title:'מי שילם?',
-    html:function(d){return stepsFaces(payRecent())+stepsField('חיפוש תלמיד','<input id="pay-q" type="text" autocomplete="off" placeholder=" ">')+'<div id="pay-list">'+payListHTML(d,'')+'</div>';},
+    html:function(d){return stepsFaces(payRecent())+stepsField('חיפוש תלמיד','<input id="pay-q" type="search" autocomplete="off" placeholder=" ">')+'<div id="pay-list">'+payListHTML(d,'')+'</div>';},
     wire:function(el,d){document.getElementById('pay-q').addEventListener('input',function(){document.getElementById('pay-list').innerHTML=payListHTML(d,this.value.trim());});},
     // הסכום נקבע בשכר הלימוד של התלמיד בכל בחירה — ערך שנשאר מתלמיד קודם הוא סכום שגוי שנראה נכון.
     pick:function(d,id){if(!idEq(id,d.sid)){d.sid=id;d.amount=studentTuition(payStudent(d))||0;}},
