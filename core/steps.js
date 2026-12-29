@@ -103,10 +103,10 @@ function stepsDay(iso) {
 // שדה — התווית מעל, והערך גדול על קו; שדה טקסט ריק (placeholder=" ") — התווית בתוכו; hint — שורה קטנה מתחת לקו
 function stepsField(lab, input, hint) { return '<label class="sf"><span>' + esc(lab) + '</span>' + input + (hint ? '<small class="sf-h">' + esc(hint) + '</small>' : '') + '</label>'; }
 function nameMark(n) { var p = String(n || '?').trim().split(/\s+/); return (p[0] || '?').charAt(0) + (p[1] ? p[1].charAt(0) : ''); }
-// האחרונים — עיגולים בשורה: [{ id, name, ico }]
+// האחרונים — עיגולים בשורה: [{ id, name, ico }]; השם בשתי שורות, המילה הראשונה למעלה
 function stepsFaces(a) {
   return a.length ? '<div class="steps-faces">' + a.map(function (x) {
-    return '<button type="button" data-act="step-pick" data-id="' + esc(x.id) + '"><i>' + (x.ico || esc(nameMark(x.name))) + '</i><span>' + esc(x.name) + '</span></button>';
+    return '<button type="button" data-act="step-pick" data-id="' + esc(x.id) + '"><i>' + (x.ico || esc(nameMark(x.name))) + '</i><span>' + esc(x.name).replace(' ', '<br>') + '</span></button>';
   }).join('') + '</div>' : '';
 }
 // רשימה לבחירה — [{ h: כותרת, rows: [{ id, name, sub, end, on, ico }] }]
