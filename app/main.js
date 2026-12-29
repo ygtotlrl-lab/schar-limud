@@ -24,7 +24,7 @@ import { scShare, deleteStudent, doYearTransition, openAddDonor, saveNewDonor, o
          renderScAnnual, renderStudentPanel,
          openStudentEdit, saveNewStudent, saveStudentSettings, scClsChanged, screenStudentHTML, studentArchiveToggle,
          studentBack, studentOpen, studentSearch, tpAddRow, tpRemoveRow } from './screens/student.js';
-import { txnArchGo, txnArchOpen, txnEditClose, deleteTxn, openTxnEdit, renderTxnLog, payOpen, saveTxnEdit, screenTxnHTML, txnLogLess, txnLogMore, txnMethodPick } from './screens/txn.js';
+import { txnArchGo, txnArchOpen, openTxnEdit, renderTxnLog, payOpen, screenTxnHTML, txnLogLess, txnLogMore, txnMethodPick } from './screens/txn.js';
 
 // ── החיווט ──
 // החיווט נמסר בשומרי קריאה — ה-CFG מוגדרים בהמשך, והשומר קורא אותם בזמן הקריאה ולא בזמן המסירה.
@@ -187,11 +187,8 @@ var DOM_ACTIONS = {
   'sw-dismiss':          function () { swHideUpdate(); },
   // התראות התשתית נבנות ב-JS — לכן הן מנותבות במפה ולא במאזין ישיר על הכפתור.
   'alert-close':         function (el) { alertClose(el); },
-  'txn-del':     function (el) { deleteTxn(el.getAttribute('data-id')); },
   'method-pick':           function (el) { txnMethodPick(el); },
   'txn-edit':    function (el) { openTxnEdit(el.getAttribute('data-id')); },
-  'txn-edit-save': function (el) { saveTxnEdit(el.getAttribute('data-id')); },
-  'txn-edit-close':        function () { txnEditClose(); },
   'txn-arch':              function () { txnArchOpen(); },
   'txn-arch-prev':         function () { txnArchGo(-1); },
   'txn-arch-next':         function () { txnArchGo(1); },

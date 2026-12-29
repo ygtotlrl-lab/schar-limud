@@ -37,6 +37,7 @@ var CORE = [
   './app/state.js',
   './app/motion.js',
   './core/snap.js',
+  './core/datepair.js',
   './core/steps.js',
   './app/domain.js',
   './app/screens/dash.js',
