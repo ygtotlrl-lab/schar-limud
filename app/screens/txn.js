@@ -7,7 +7,7 @@ import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_M
          MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
          MSG_PAY_SAVE_FAIL, MSG_PICK_DATE,
          TXN_FILTER_ALL, MSG_TXN_SAVED, TTL_TXN_EDIT, MSG_PICK_STUDENT } from '../constants.js';
-import { stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
+import { stepsBad, stepsDay, stepsDress, stepsFaces, stepsField, stepsForm, stepsList, stepsOpen } from '../../core/steps.js';
 import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
@@ -195,16 +195,16 @@ function openTxnEdit(key){
   var st=S.STUDENTS.find(function(s){return idEq(s.client_id,t.student_client_id);});
   var cur=isCreditTxn(t)?CREDIT_METHOD:isDebtTxn(t)?DEBT_METHOD:(t.payment_method||'');
   editArch=!!document.getElementById('txn-arch');
-  var body='<div data-ks><div class="frm-2">'
-    +'<div class="frm-row"><label for="te-amount">סכום</label><input id="te-amount" type="text" inputmode="decimal" data-amt value="'+esc(t.amount)+'"></div>'
-    +'<div class="frm-row"><label for="te-date">תאריך</label><input id="te-date" type="date" value="'+esc(t.txn_date||'')+'"></div></div>'
-    +'<div class="frm-row"><span class="frm-lbl" id="te-method-lbl">אמצעי תשלום</span><input id="te-method" type="hidden" value="'+esc(cur)+'">'
-    +methodGrid('te-method',cur)+'</div>'
-    +'<div class="frm-row frm-row-last"><label for="te-note">הערה</label><input id="te-note" type="text" value="'+esc(t.note||'')+'" placeholder="הערה (לא חובה)"></div></div>';
+  var body='<div data-ks>'+stepsForm(
+    stepsField('כמה שולם?','<input id="te-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="'+esc(t.amount)+'">')
+    +stepsField('מתי?','<input id="te-date" type="date" value="'+esc(t.txn_date||'')+'">')
+    +stepsField('הערה','<input id="te-note" type="text" autocomplete="off" placeholder=" " value="'+esc(t.note||'')+'">')
+    +'<input id="te-method" type="hidden" value="'+esc(cur)+'">'+methodGrid('te-method',cur))+'</div>';
   var foot='<button class="btn out" data-act="txn-edit-close">ביטול</button>'
     +'<button class="btn danger" data-act="txn-del" data-id="'+esc(t.client_id)+'">מחיקה</button>'
     +'<button class="btn" data-act="txn-edit-save" data-id="'+esc(t.client_id)+'" data-ksave>' + icon('save') + 'שמירה</button>';
   openModal(TTL_TXN_EDIT+(st?st.name:''),body,foot);
+  stepsDress(document.getElementById('modal'));
 }
 function saveTxnEdit(key){
   var t=txnById(key);if(!t){toast(MSG_PAY_MISSING, null, 'warn');return;}
