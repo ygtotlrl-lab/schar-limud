@@ -6,7 +6,7 @@ import { ask, closeModal, comboDef, comboHTML, comboValue, esc, methodGridHTML, 
 import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, LK_METHOD, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY,
          MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
          MSG_PAY_SAVE_FAIL, MSG_PICK_DATE,
-         TXN_FILTER_ALL, MSG_TXN_SAVED, TTL_TXN_EDIT } from '../constants.js';
+         TXN_FILTER_ALL, MSG_TXN_SAVED, TTL_TXN_EDIT, MSG_PICK_STUDENT } from '../constants.js';
 import { stepsBad, stepsDay, stepsFaces, stepsField, stepsList, stepsOpen } from '../../core/steps.js';
 import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
@@ -76,15 +76,16 @@ var PAY_STEPS=[
     wire:function(el,d){document.getElementById('pay-q').addEventListener('input',function(){document.getElementById('pay-list').innerHTML=payListHTML(d,this.value.trim());});},
     // הסכום נקבע בשכר הלימוד של התלמיד בכל בחירה — ערך שנשאר מתלמיד קודם הוא סכום שגוי שנראה נכון.
     pick:function(d,id){if(!idEq(id,d.sid)){d.sid=id;d.amount=studentTuition(payStudent(d))||0;}},
+    check:function(d){return d.sid?true:(stepsBad(MSG_PICK_STUDENT,'pay-q'),false);},
     chip:function(d){return payStudent(d).name;},
     sum:function(d){return [['תלמיד',payStudent(d).name]];}},
-  {title:'איך שולם?',
+  {title:'איך שולם?',to:'לאמצעי התשלום',
     html:function(d){return '<input id="pay-method" type="hidden" value="'+esc(d.method)+'">'+methodGrid('pay-method',d.method)+'<div id="pay-method-hint" class="hidden credit-sub"></div>';},
     wire:function(){payMethodHint();},
     read:function(d){d.method=payVal('pay-method');},
     chip:function(d){return methodShort(d.method);},
     sum:function(d){return [['אמצעי תשלום',methodShort(d.method)||'—']];}},
-  {title:'פרטי התשלום',
+  {title:'פרטי התשלום',to:'לבחירת סכום',
     html:function(d){
       var t=studentTuition(payStudent(d));
       return stepsField('כמה שולם?','<input id="pay-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="'+esc(d.amount||'')+'">',t?'שכר הלימוד '+fmt(t)+' ₪':'')
