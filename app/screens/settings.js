@@ -31,7 +31,7 @@ function screenSettingsHTML() {
     </div>
     <div class="card">
       <div class="card-hdr">
-        <h3>אמצעי תשלום</h3>
+        <h3>אמצעי תשלום נוספים</h3>
         <button class="btn sm" data-act="list-add" data-list="method">+ הוספה</button>
       </div>
       <div id="set-methods-list"></div>
