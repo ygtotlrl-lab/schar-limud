@@ -3,11 +3,10 @@ import { MSG_DELETE, MSG_SAVED_LOCAL, dayToday, readNum } from '../../core/util.
 import { idEq, runSave, schedulePush, tombKill } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
 import { ask, closeModal, comboDef, comboHTML, comboValue, esc, payMethodsHTML, methodIcon, methodPick, openModal, receiptHTML, toast } from '../../core/ui.js';
-import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY,
-         MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
-         MSG_PAY_SAVE_FAIL, MSG_PICK_DATE,
-         TXN_FILTER_ALL, MSG_TXN_SAVED, MSG_PICK_STUDENT } from '../constants.js';
-import { stepsBad, stepsDay, stepsEdit, stepsFaces, stepsField, stepsList, stepsNote, stepsOpen, stepsWhen } from '../../core/steps.js';
+import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
+         MSG_PAY_SAVE_FAIL,
+         TXN_FILTER_ALL, MSG_TXN_SAVED } from '../constants.js';
+import { STEP_ERR, stepsBad, stepsDay, stepsEdit, stepsFaces, stepsField, stepsList, stepsNote, stepsOpen, stepsWhen } from '../../core/steps.js';
 import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
@@ -69,7 +68,7 @@ var PAY_STEPS=[
     wire:function(el,d){document.getElementById('pay-q').addEventListener('input',function(){document.getElementById('pay-list').innerHTML=payListHTML(d,this.value.trim());});},
     // הסכום נקבע בשכר הלימוד של התלמיד בכל בחירה — ערך שנשאר מתלמיד קודם הוא סכום שגוי שנראה נכון.
     pick:function(d,id){if(!idEq(id,d.sid)){d.sid=id;d.amount=studentTuition(payStudent(d))||0;}},
-    check:function(d){return d.sid?true:(stepsBad(MSG_PICK_STUDENT,'pay-q'),false);},
+    check:function(d){return d.sid?true:(stepsBad(STEP_ERR.pick('תלמיד לרישום התשלום'),'pay-q'),false);},
     chip:function(d){return payStudent(d).name;},
     sum:function(d){return [['תלמיד',payStudent(d).name]];}},
   {title:'איך שולם?',to:'לאמצעי התשלום',
@@ -87,9 +86,9 @@ var PAY_STEPS=[
     },
     read:function(d){d.amount=readNum(document.getElementById('pay-amount'),0);d.date=payVal('pay-date');d.note=payVal('pay-note');},
     check:function(d){
-      if(!(d.amount>0)){stepsBad(MSG_NEED_AMOUNT,'pay-amount');return false;}
-      if(!d.date){stepsBad(MSG_PICK_DATE,'pay-date');return false;}
-      return true;
+      if(!(d.amount>0))stepsBad(STEP_ERR.amt,'pay-amount');
+      if(!d.date)stepsBad(STEP_ERR.fld('תאריך'),'pay-date');
+      return d.amount>0&&!!d.date;
     },
     chip:function(d){return fmt(d.amount)+' ₪';},
     sum:function(d){return [['כמה',fmt(d.amount)+' ₪'],['מתי',stepsDay(d.date)]].concat(d.note?[['הערה',d.note]]:[]);}}
