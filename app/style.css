@@ -567,8 +567,7 @@ input[data-amt]{padding-inline-end:2.2em}
 
 /* ── הוספת תשלום — הכפתור שמעל היומן, והצבעים של הרישום בשלבים (core/steps.js) ── */
 .pay-new{display:flex;width:100%;margin-bottom:var(--sp-6)}
-.steps{--st-ok:var(--accent);--st-on-ok:var(--on-accent)}
-.steps-hd h2{font-family:"Frank Ruhl Libre",serif;font-weight:800}
-@media (prefers-color-scheme:dark){.steps{--st-bg:var(--brand-soft);--st-ink:var(--brand-ink)}}
+.steps{--st-ok:var(--accent);--st-on-ok:var(--on-accent);--st-ink:#fff;--st-arrow:#3b9410}
+@media (prefers-color-scheme:dark){.steps{--st-bg:var(--brand-soft);--st-arrow:var(--brand-ink)}}
 /* באנר העדכון — רקע ירוק היער וכפתור לבן, כמו בכל האפליקציות */
 .offer{--brand:#163300;--on-brand:#fff}
