@@ -9,7 +9,7 @@ import { logAction } from '../core/log.js';
 import { hebYearLabelFull } from '../core/hebrew.js';
 import { esc, pullRender, toast } from '../core/ui.js';
 import { periodsEngine } from '../core/periods.js';
-import { CLS_CYCLE_ADD, CLS_LIST, CLS_NAME, CLS_NO_CYCLE, CLS_NO_TUITION, CLS_TUITION_KEY, CREDIT_METHOD, CREDIT_METHOD_OLD, DEBT_METHOD, DEBT_METHOD_OLD, KV_TABLE, LK_METHOD, MSG_END_BEFORE_START,
+import { CLS_CYCLE_ADD, CLS_LIST, CLS_NAME, CLS_NO_CYCLE, CLS_NO_TUITION, CLS_TUITION_KEY, CREDIT_METHOD, CREDIT_METHOD_OLD, DEBT_METHOD, DEBT_METHOD_OLD, KV_TABLE, MSG_END_BEFORE_START,
          MSG_PERIOD_NONE, MSG_PERIOD_OPEN_LAST, MSG_PERIOD_OVERLAP, SL_NEVER_MIRROR_SETTINGS,
          YEAR_MONTHS } from './constants.js';
 import { S, shell } from './state.js';
@@ -20,14 +20,13 @@ import { stIcon } from '../core/icons.js';
 function _slPushOf(t) {
   return { sl_students:     { pk: PK_STU },
            sl_transactions: { pk: PK_TXN },
-           [KV_TABLE]:      { pk: PK_SET },
-           sl_lookups:      { pk: PK_LK } }[t];
+           [KV_TABLE]:      { pk: PK_SET } }[t];
 }
 
 // ── חיבור למודול הסימון ──
 // הסימון מכסה גם תשובה שאבדה ברשת — הוא נשאר עד שמשיכה מוצלחת תראה את ה-client_id בענן
 // מחיקה אינה מפתח נפרד — היא כתיבה של deleted=true על אותה רשומה
-var PK_TXN = 'txn:', PK_STU = 'student:', PK_SET = 'setting:', PK_LK = 'lookup:';
+var PK_TXN = 'txn:', PK_STU = 'student:', PK_SET = 'setting:';
 
 function pendTxnKey(row) { return PK_TXN + row.client_id; }
 
@@ -52,16 +51,13 @@ function pendTxnTag(t) { return t ? pendTag(pendTxnKey(t)) : ''; }
 
 function pendStuTag(st) { return st ? pendTag(pendStuKey(st)) : ''; }
 
-function pendLkTag(i) { return (i && i.client_id) ? pendTag(PK_LK + i.client_id) : ''; }
-
 // ── עבודה אופליין ──
 // המכשיר חותם updated_at בעצמו — חותמת שרת היא זמן ההגעה, והמיזוג היה מעדיף את מי שהגיע ראשון על פני מי שערך אחרון
 // רשימת היתר ולא איסור — עמודה חדשה אינה עולה עד שמישהו הכריז עליה
 var SL_COLS = {
   sl_transactions: ['client_id','student_client_id','txn_date','amount','payment_method','note','deleted','deleted_at','deleted_by','updated_at'],
   sl_students:     ['client_id','name','card_settings','periods','handled','cls','cycle','deleted','deleted_at','deleted_by','updated_at'],
-  [KV_TABLE]:      ['client_id','key','value','updated_at'],
-  sl_lookups:      ['client_id','kind','label','sort','deleted','deleted_at','deleted_by','updated_at']
+  [KV_TABLE]:      ['client_id','key','value','updated_at']
 };
 
 // sl_settings ממופתחת לפי key — שני מכשירים מגיעים לאותו key באופן עצמאי, ומיפתוח לפי client_id היה יוצר שני ערכים לאותה הגדרה
@@ -116,13 +112,6 @@ function slSortTxnsLogged(list) {
   });
 }
 
-// פריטי הרשימות — בסדר הגרירה, ובשוויון לפי התווית.
-function slSortLookups(list) {
-  return list.slice().sort(function (a, b) {
-    return ((+a.sort || 0) - (+b.sort || 0)) || sortCompare(a.label || '', b.label || '');
-  });
-}
-
 // שנות הלימודים — הראשונה ראשונה.
 function slSortYears(list) { return list.slice().sort(function (a, b) { return a - b; }); }
 
@@ -135,13 +124,7 @@ function slApplyMirror() {
   (MIRROR[KV_TABLE] || []).forEach(function (r) {
     if (r && !slIsSecretSetting(r.key)) S.SETTINGS[r.key] = kvParse(r.key, r.value).value;
   });
-  S.LOOKUPS = {};
-  slSortLookups((MIRROR.sl_lookups || []).filter(function (r) { return r && !r.deleted; }))
-    .forEach(function (r) { (S.LOOKUPS[r.kind] = S.LOOKUPS[r.kind] || []).push(r); });
 }
-
-// פריטי סוג אחד בסדר הגרירה.
-function slLookups(kind) { return S.LOOKUPS[kind] || []; }
 
 // מחזירה false כשהכתיבה לאחסון נכשלה — בכסף אסור להציג «נשמר» על כתיבה שלא נכתבה
 // ts — חותמת המחיקה, כדי ש-deleted_at יישאר רגע ה-updated_at שלה.
@@ -394,14 +377,11 @@ function distCredit(d){return (d&&d.credit)||0;}
 
 function studentCredit(sid,year){return distCredit(calcDistribution(sid,year));}
 
-function hasCreditItem(){return slLookups(LK_METHOD).some(function(i){return isCreditValue(i.label);});}
-function hasDebtItem(){return slLookups(LK_METHOD).some(function(i){return isDebtValue(i.label);});}
-
-var SYNC_LABELS=['תלמידים','תשלומים','הגדרות','רשימות'];
+var SYNC_LABELS=['תלמידים','תשלומים','הגדרות'];
 
 // שליפה בעמודים חייבת סדר יציב — בלי ORDER BY פוסטגרס אינו מבטיח אותו
 // עמודה שאינה בסכימה מחזירה 42703, שנקרא «סכימה מיושנת»; sl_settings ממוינת ב-key כי אין לה id
-var SYNC_TABLES=[['sl_students','client_id'],['sl_transactions','client_id'],[KV_TABLE,'key'],['sl_lookups','client_id']];
+var SYNC_TABLES=[['sl_students','client_id'],['sl_transactions','client_id'],[KV_TABLE,'key']];
 
 // הסנכרון מושך מלא — רשומה שלא נמשכה נקראת במיזוג כנמחקה
 // המשיכה מעומדת — select('*') בבקשה אחת נחתך בשקט בתקרת db-max-rows
@@ -430,7 +410,7 @@ async function syncAll(){
     S._lastSyncOk=!errs.length;
 
     // ממוזגת רק קטגוריה שנמשכה בהצלחה — מיזוג מול ענן ריק שנובע מכשל רשת נראה כמחיקה של הכול.
-    var pulledStu=false, pulledTxn=false, pulledSet=false, pulledLk=false;
+    var pulledStu=false, pulledTxn=false, pulledSet=false;
     if(rs[0]&&!rs[0].error&&Array.isArray(rs[0].data)){
       pulledStu=true;
       MIRROR.sl_students=mergeCore(MIRROR.sl_students,rs[0].data,{isPending:function(k){return pendHas(PK_STU+k);},pendKey:function(k){return PK_STU+k;},full:true}); mirrorSave('sl_students');
@@ -445,10 +425,6 @@ async function syncAll(){
       var setRows=slStripMeta(rs[2].data);
       MIRROR[KV_TABLE]=mergeCore(MIRROR[KV_TABLE],setRows,{key:'key',isPending:function(k){return pendHas(PK_SET+k);},pendKey:function(k){return PK_SET+k;},full:true}); mirrorSave(KV_TABLE);
     }
-    if(rs[3]&&!rs[3].error&&Array.isArray(rs[3].data)){
-      pulledLk=true;
-      MIRROR.sl_lookups=mergeCore(MIRROR.sl_lookups,rs[3].data,{isPending:function(k){return pendHas(PK_LK+k);},pendKey:function(k){return PK_LK+k;},full:true}); mirrorSave('sl_lookups');
-    }
     slApplyMirror();
     pullRender(shell.refreshUI);
 
@@ -457,13 +433,12 @@ async function syncAll(){
     var _pushRes=await pushDirty({
       sl_students:     pulledStu,
       sl_transactions: pulledTxn,
-      [KV_TABLE]:      pulledSet,
-      sl_lookups:      pulledLk
+      [KV_TABLE]:      pulledSet
     });
     var stillPending=_pushRes.still;
     // הסריקה מורידה סימון מכל מה שאינו ב-still — ולכן רצה רק כשכל הקטגוריות נמשכו, אחרת ההורדה היא הסקה ולא ראיה.
     if(ctxStale(_ep)) return;
-    if(pulledStu&&pulledTxn&&pulledSet&&pulledLk) pendSyncScan(stillPending,_t0);
+    if(pulledStu&&pulledTxn&&pulledSet) pendSyncScan(stillPending,_t0);
 
     if(!errs.length){
       S._slLastPullOk=Date.now();
@@ -483,23 +458,6 @@ async function syncAll(){
 // הרישום לעולם אינו חוסם את הסנכרון, ולכן כשלו נבלע.
 function slSyncLog(action, key, recordCount, details) {
   try { logAction(action, key, recordCount, details); } catch (e) { }
-}
-
-// שני סעיפי המערכת — הזיכוי מיתרה והחוב שעבר משנה קודמת — נזרעים אחרי סנכרון תקין, כל אחד כשאינו ברשימה.
-async function ensureSystemMethods(){
-  if(S._creditSeedDone||!S._lastSyncOk||!navigator.onLine)return;
-  var need=[];if(!hasCreditItem())need.push(CREDIT_METHOD);if(!hasDebtItem())need.push(DEBT_METHOD);
-  S._creditSeedDone=true;
-  if(!need.length)return;
-  try{
-    // כתיבה מקומית עם client_id ודחיפה ב-upsert — insert ישיר יוצר שורה שנייה בכל ניסיון חוזר אחרי תשובה שאבדה.
-    // המזהה נגזר מהסוג והתווית — שני מכשירים שזורעים את הסעיף מגיעים לאותה שורה.
-    for(var i=0;i<need.length;i++){
-      var row={client_id:LK_METHOD+':'+need[i],kind:LK_METHOD,label:need[i],sort:slLookups(LK_METHOD).length+1,deleted:false,deleted_at:null,deleted_by:null};
-      if(!slLocalWrite('sl_lookups',row)){S._creditSeedDone=false;return;}
-    }
-    await syncAll();
-  }catch(e){S._creditSeedDone=false;console.warn('[system-methods]',e);}
 }
 
 // הפריסה היא תור תשלומים לפי תאריך ולא בריכה — כך כל שקל יודע מאיזו תנועה בא, ואפשר לפצל cash מול cred.
@@ -555,10 +513,9 @@ function calcDistribution(sid,year){
 
 export { _slPushOf, acadMonthKey, acadYearHeb,
          acadYearOf, calcDistribution, countInMonth, slDefaultTuition, slHasTuition, distCredit,
-         enrollText, ensureSystemMethods, fmt, hasCreditItem, hasDebtItem, isCreditTxn, isDebtTxn, isDebtValue, studentDebtIn, studentCreditIn,
-         isCreditValue, monthKeyLabel, monthKeyOf, monthLabel, pcCascadeDelete, pendLkTag, pendStuKey, pendStuTag, pendTxnTag,
-         pendingCid, PER, releaseCid, slApplyMirror, slHandledToggle, slKeyOf, slLookups,
-         slLocalWrite, stuInitials, periodText, periodsProblem, slPeriods, slStudentGroups, cycleLabel, slArchiveGroups, slCycleFor, slCycleOf, slSchoolYear, slYearApply, slYearPlan,
+         enrollText, fmt, isCreditTxn, isDebtTxn, isDebtValue, studentDebtIn, studentCreditIn,
+         isCreditValue, monthKeyLabel, monthKeyOf, monthLabel, pcCascadeDelete, pendStuKey, pendStuTag, pendTxnTag,
+         pendingCid, PER, releaseCid, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, stuInitials, periodText, periodsProblem, slPeriods, slStudentGroups, cycleLabel, slArchiveGroups, slCycleFor, slCycleOf, slSchoolYear, slYearApply, slYearPlan,
          studentArchived,
          studentTuition, slTuitionPeriods, monthKeyAdd, slSanitizeRows, slSendRows, slSortTxns, slSortTxnsLogged, slSortYears,
          studentCredit, studentHandled, studentInMonth, syncAll };

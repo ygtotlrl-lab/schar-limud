@@ -2,8 +2,8 @@
 import { MSG_DELETE, MSG_SAVED_LOCAL, dayToday, readNum } from '../../core/util.js';
 import { idEq, runSave, schedulePush, tombKill } from '../../core/sync.js';
 import { MIRROR } from '../../core/mirror.js';
-import { ask, closeModal, comboDef, comboHTML, comboValue, esc, payExtra, payMethodsHTML, methodIcon, methodPick, openModal, receiptHTML, toast } from '../../core/ui.js';
-import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, LK_METHOD, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY,
+import { ask, closeModal, comboDef, comboHTML, comboValue, esc, payMethodsHTML, methodIcon, methodPick, openModal, receiptHTML, toast } from '../../core/ui.js';
+import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY,
          MSG_NEED_AMOUNT, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
          MSG_PAY_SAVE_FAIL, MSG_PICK_DATE,
          TXN_FILTER_ALL, MSG_TXN_SAVED, MSG_PICK_STUDENT } from '../constants.js';
@@ -11,8 +11,8 @@ import { stepsBad, stepsDay, stepsEdit, stepsFaces, stepsField, stepsList, steps
 import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
-import { acadYearHeb, acadYearOf, fmt, hasCreditItem, hasDebtItem, isCreditTxn, isCreditValue, isDebtTxn, isDebtValue, pendTxnTag, pendingCid, releaseCid,
-         slLocalWrite, slLookups, slSortTxns, slSortTxnsLogged, slStudentGroups, studentInMonth, studentTuition } from '../domain.js';
+import { acadYearHeb, acadYearOf, fmt, isCreditTxn, isCreditValue, isDebtTxn, isDebtValue, pendTxnTag, pendingCid, releaseCid,
+         slLocalWrite, slSortTxns, slSortTxnsLogged, slStudentGroups, studentInMonth, studentTuition } from '../domain.js';
 
 function screenTxnHTML() {
   return `
@@ -36,11 +36,7 @@ comboDef('txn-filter',{val:true,items:function(){return [{value:'',label:TXN_FIL
 // אמצעי התשלום — כפתורים עגולים עם אייקון ושם מתחתיו, ולחיצה על הנבחר מבטלת אותו (האמצעי אינו חובה); הערך בשדה הנסתר txn-method.
 // הרשת — של הליבה, אחת לטופס התשלום ולעריכת תנועה; target — השדה הנסתר שמחזיק את הערך.
 function methodGrid(target,cur){
-  // שני סעיפי המערכת — תמיד, גם כשאינם ברשימה: בלעדיהם מחיקה אחת בהגדרות משביתה בשקט את ניצול יתרת הזכות
-  var x=payExtra(slLookups(LK_METHOD).map(function(m){return m.label;}));
-  if(!hasCreditItem())x.push(CREDIT_METHOD);
-  if(!hasDebtItem())x.push(DEBT_METHOD);
-  return payMethodsHTML({target:target,cur:cur,extra:x,name:methodShort,ico:function(l){return icon(methodIco(l));}});
+  return payMethodsHTML({target:target,cur:cur,extra:[CREDIT_METHOD,DEBT_METHOD],name:methodShort,ico:function(l){return icon(methodIco(l));}});
 }
 // השם שמוצג לאמצעי — הקצר לשני סעיפי המערכת, ושאר האמצעים כשמם; לרשת ול«קבלה».
 function methodShort(m){return isCreditValue(m)?BAL_CREDIT:isDebtValue(m)?BAL_DEBT:m;}

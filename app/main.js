@@ -1,7 +1,6 @@
 // app/main.js — העלייה, מפת הפעולות והניווט
 import { MSG_SAVED, appConfigure, getDeviceId } from '../core/util.js';
-import { eraKeys, pendCount, runSave, sbWatch,
-         schedulePush } from '../core/sync.js';
+import { eraKeys, pendCount, runSave, sbWatch } from '../core/sync.js';
 import { lsOpen } from '../core/storage.js';
 import { MIRROR, mirrorKey, mirrorTables } from '../core/mirror.js';
 import { logAwait } from '../core/log.js';
@@ -13,12 +12,12 @@ import { KV_TABLE, MSG_CHANGE_NOT_SAVED, PUSH_TABLES, SL_NEVER_MIRROR_SETTINGS, 
 import { S, shell } from './state.js';
 import { icon } from './icons.js';
 import { STEPS_ACTIONS } from '../core/steps.js';
-import { _slPushOf, ensureSystemMethods, PER, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, slLookups, slSanitizeRows, slSendRows, syncAll } from './domain.js';
+import { _slPushOf, PER, slApplyMirror, slHandledToggle, slKeyOf, slLocalWrite, slSanitizeRows, slSendRows, syncAll } from './domain.js';
 import { snapSharePart } from '../core/snap.js';
 import { motionFill } from './motion.js';
 import { dashFold, discShare, openDiscList, openKpiInfo, dashNextYear, dashNotesInput, dashNotesSave, dashNotesToggle, dashPrevYear, renderDash,
          screenDashHTML } from './screens/dash.js';
-import { addListItem, deleteListItem, openListAdd, renderSettingsLists, renderSettingsPanel, saveDefaultTuition,
+import { renderSettingsPanel, saveDefaultTuition,
          screenSettingsHTML, toggleAcc } from './screens/settings.js';
 import { scShare, deleteStudent, doYearTransition, openAddDonor, saveNewDonor, openAddStudent, openStudentsManage, openYearTransition,
          renderScAnnual, renderStudentPanel,
@@ -35,7 +34,6 @@ appConfigure({
   get GAUTH_CFG() { return GAUTH_CFG; },
   get NOTIFY_CFG() { return NOTIFY_CFG; },
   get ERA_CFG() { return ERA_CFG; },
-  get LOOKUP_CFG() { return LOOKUP_CFG; },
   get LS_CFG() { return LS_CFG; },
   get MIRROR_CFG() { return MIRROR_CFG; },
   get PEND_CFG() { return PEND_CFG; },
@@ -54,14 +52,6 @@ var GAUTH_CFG = {
 var NOTIFY_CFG = {
   auth: async function () { return { headers: await gauthHeaders() }; },
   user: function () { return gauthUser(); }
-};
-
-// הרשימות לסידור — השורות והכתיבה של שכר הלימוד, והסידור בליבה; הכתיבה המקומית כבר דורכת את הדחיפה.
-var LOOKUP_CFG = {
-  rows:   function (kind) { return slLookups(kind); },
-  put:    function (row) { slLocalWrite('sl_lookups', row); },
-  after:  function () { schedulePush(); },
-  render: function () { refreshUI(); }
 };
 
 // tables היא פונקציה ולא מערך — PUSH_TABLES מוצהר אחרי הבלוק, וקריאה כאן הייתה מקבלת undefined
@@ -108,7 +98,6 @@ var PEND_CFG = {
   redraw: function () {
     try { renderTxnLog(); } catch (e) { }
     try { renderScAnnual(); } catch (e) { }
-    try { renderSettingsLists(); } catch (e) { }
   }
 };
 
@@ -171,12 +160,9 @@ mountView();
 S.SB = sbWatch(supabase.createClient(self.APP.supabase.url,self.APP.supabase.key,gauthClientOpts()));
 
 // אין להמתין כאן לרשת — הכתיבה כבר במראה ובתור, והסנכרון מרנדר שוב כשהוא מביא משהו חדש.
-// מסך ההגדרות מרונדר רק כשהפאנל פעיל — אחרת כל סנכרון בונה רשימות שאיש אינו רואה.
 function saveRefresh(){ refreshUI(); }
 
-function refreshUI(){navHead();renderDash();renderTxnLog();renderStudentPanel();
-  var sp=document.getElementById('panel-settings');
-  if(sp&&sp.classList.contains('active'))renderSettingsLists();}
+function refreshUI(){navHead();renderDash();renderTxnLog();renderStudentPanel();}
 
 // ── העברת מזהה ל-DOM ──
 // data-id הוא תמיד מחרוזת — ההשוואות עוברות ב-String(key), ואין להחליפן ב-=== על מספר.
@@ -195,7 +181,6 @@ var DOM_ACTIONS = {
   'txn-log-more':          function () { txnLogMore(); },
   'txn-log-less':          function () { txnLogLess(); },
   'student-del': function () { deleteStudent(); },
-  'list-del':    function (el) { deleteListItem(el.getAttribute('data-id')); },
   'modal-close':  function () { modalDismiss(); },
   'ask-no':       function () { closeAsk(false); },
   'ask-yes':      function () { closeAsk(true); },
@@ -203,8 +188,6 @@ var DOM_ACTIONS = {
   'donor-add':    function () { return runSave(saveNewDonor, MSG_DONOR_ADDED); },
   'show-panel':   function (el) { showPanel(el.getAttribute('data-panel'), el); },
   'acc-toggle':   function (el) { toggleAcc(el.getAttribute('data-acc')); },
-  'list-add':     function (el) { openListAdd(el.getAttribute('data-list')); },
-  'list-save':    function (el) { return runSave(function () { return addListItem(el.getAttribute('data-list')); }, 'נוסף'); },
   // שנה וחודש מומרים למספר כאן — הם נכנסים לחישוב טווח ולא להשוואת מפתח.
   'kpi-info':                function (el) { openKpiInfo(el.dataset.k); },
   'disc-list':               function () { openDiscList(); },
@@ -300,7 +283,7 @@ function slBoot(){
   slApplyMirror();
   refreshUI();
   motionFill();
-  syncAll().then(function(){ ensureSystemMethods(); });
+  syncAll();
 }
 
 // האחסון נפתח לפני כל קריאה ממנו — אחרי שה-CFG הוגדרו, כי המרשם קורא אותם.

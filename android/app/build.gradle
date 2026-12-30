@@ -13,8 +13,8 @@ android {
         applicationId "com.schar.limud"
         minSdk 21
         targetSdk 34
-        versionCode 56
-        versionName "17.12"
+        versionCode 57
+        versionName "17.13"
     }
 
     buildTypes {

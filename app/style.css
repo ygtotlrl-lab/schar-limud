@@ -272,8 +272,6 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .amt-bad{color:var(--bad);font-weight:700}
 /* יתרת זכות וזיכוי בכחול — הם אינם חוב שלילי ואינם תקבול, ולכן לא נצבעים כמותם. */
 .badge.blue{background:var(--creditl);color:var(--credit)}
-.pill.credit{background:var(--creditl);color:var(--credit);border-color:var(--credit)}
-.pill.debt{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
 .empty{color:var(--text-3);text-align:center;padding:var(--sp-7) var(--sp-5);font-size:var(--fs-3)}
 .pill{display:inline-block;padding:var(--sp-1) var(--sp-4);border-radius:var(--r-7);font-size:var(--fs-2);background:var(--bg);color:var(--text-2);border:1px solid var(--border)}
 .tbl td,.tbl th{padding:var(--sp-3) var(--sp-3);font-size:var(--fs-2)}
@@ -428,16 +426,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direc
 .student-name{font-weight:750;font-size:var(--fs-4);line-height:1.25}
 .sum-row{font-weight:700}
 /* ── הגדרות ── */
-.set-list-item{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-4) var(--sp-6);border-bottom:1px solid var(--border);gap:var(--sp-4)}
-.set-list-item:last-child{border-bottom:none}
-.set-list-item.dragging{opacity:var(--op-3)}
-.lk-label{flex:1}
 .row-acts{display:flex;gap:var(--sp-3)}
-/* touch-action:none על הידית בלבד — במגע אלמנט שאינו מבטל אותו גולל במקום לגרור,
-   וביטולו על כל השורה היה נועל את גלילת הרשימה. */
-.grip{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:none;
-  color:var(--text-3);font-size:var(--fs-4);touch-action:none;cursor:grab}
-.grip:active{cursor:grabbing;color:var(--text)}
 /* רשימת התלמידים — אריח לכל תלמיד, כמו הכרטיסים בגיוס: אחד בשורה בטלפון, שניים מ-640px ושלושה מ-900px. */
 .stu-list{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-5);margin-top:var(--sp-3)}
 @media (min-width:640px){.stu-list{grid-template-columns:repeat(2,minmax(0,1fr))}}

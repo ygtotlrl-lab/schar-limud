@@ -7,7 +7,6 @@ const S = {
   STUDENTS: [],
   TRANSACTIONS: [],
   SETTINGS: {},
-  LOOKUPS: {},
   DASH_YEAR: null,
   SC_STUDENT_ID: null,
   SC_Q: '',
@@ -20,10 +19,7 @@ const S = {
   // משוחרר ב-finally ולא בסוף ה-try — דגל שנשאר דלוק אחרי כשל מקפיא את הסנכרון לתמיד
   _syncBusy: false,
   _lastSyncOk: false,
-  _slPullLogged: false,
-  // הזריעה מהאפליקציה ולא מקובץ הסכימה — כדי שהסעיף יופיע בלי הרצת SQL ידנית.
-  // _lastSyncOk מונע הסקת «הפריט חסר» מסנכרון שנכשל.
-  _creditSeedDone: false
+  _slPullLogged: false
 };
 
 // ── מה שמסך צריך מ-main ──
