@@ -6,7 +6,7 @@ import { ask, closeModal, comboDef, comboHTML, comboValue, esc, payMethodsHTML, 
 import { BAL_CREDIT, BAL_DEBT, HINT_CREDIT, HINT_DEBT, HINT_NOT_INCOME, CREDIT_METHOD, DEBT_METHOD, MSG_DEL_NOT_SAVED, MSG_DEL_TXN_BODY, MSG_PAY_DELETED, MSG_PAY_EDITED, MSG_PAY_MISSING,
          MSG_PAY_SAVE_FAIL,
          TXN_FILTER_ALL, MSG_TXN_SAVED } from '../constants.js';
-import { STEP_ERR, stepsBad, stepsDay, stepsEdit, stepsFaces, stepsField, stepsList, stepsNote, stepsOpen, stepsWhen } from '../../core/steps.js';
+import { STEP_ERR, stepsFill, stepsName, stepsSug, stepsBad, stepsDay, stepsEdit, stepsFaces, stepsField, stepsNote, stepsOpen, stepsWhen } from '../../core/steps.js';
 import { S, shell } from '../state.js';
 import { icon } from '../icons.js';
 import { stIcon } from '../../core/icons.js';
@@ -42,16 +42,18 @@ function methodShort(m){return isCreditValue(m)?BAL_CREDIT:isDebtValue(m)?BAL_DE
 
 // ── הוספת תשלום — בשלבים, כמו בבנק (core/steps.js): מי שילם ⟵ איך שולם ⟵ פרטי התשלום ⟵ אישור ──
 function payStudent(d){return S.STUDENTS.find(function(s){return idEq(s.client_id,d.sid);})||null;}
-// תשלום נרשם לתלמיד פעיל בלבד: חמשת האחרונים ששילמו בעיגולים, ומתחתם כולם לפי שיעור; לחיצה בוחרת ועוברת הלאה.
+// תשלום נרשם לתלמיד פעיל בלבד: חמשת האחרונים ששילמו בעיגולים, ומתחתם שדה השם וההצעות.
 var PAY_FACES=5;
 function payRecent(){
   var ids=[];
   slSortTxnsLogged(S.TRANSACTIONS).some(function(t){var s=S.STUDENTS.find(function(x){return idEq(x.client_id,t.student_client_id);});if(s&&studentInMonth(s)&&ids.indexOf(s)<0)ids.push(s);return ids.length===PAY_FACES;});
   return ids.map(function(s){return {id:s.client_id,name:s.name};});
 }
-function payListHTML(d,q){
-  var list=S.STUDENTS.filter(function(s){return studentInMonth(s)&&(!q||s.name.indexOf(q)>=0);});
-  return stepsList(slStudentGroups(list).map(function(g){return {h:g.label,rows:g.rows.map(function(s){return {id:s.client_id,name:s.name,on:idEq(s.client_id,d.sid)};})};}))||'<div class="empty">אין תלמיד התואם את החיפוש</div>';
+// ההצעות — האחרונים ששילמו ראשונים, ואחריהם כולם לפי שיעור
+function paySug(){
+  var first=payRecent().map(function(r){return r.id;}),rows=[];
+  slStudentGroups(S.STUDENTS.filter(function(s){return studentInMonth(s);})).forEach(function(g){g.rows.forEach(function(s){rows.push({id:s.client_id,name:s.name,sub:g.label});});});
+  return first.map(function(id){return rows.find(function(r){return r.id===id;});}).concat(rows.filter(function(r){return first.indexOf(r.id)<0;}));
 }
 function payVal(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 var PAY={
@@ -64,11 +66,15 @@ var PAY={
 };
 var PAY_STEPS=[
   {title:'מי שילם?',
-    html:function(d){return stepsFaces(payRecent())+stepsField('חיפוש תלמיד','<input id="pay-q" type="search" autocomplete="off" placeholder=" ">')+'<div id="pay-list">'+payListHTML(d,'')+'</div>';},
-    wire:function(el,d){document.getElementById('pay-q').addEventListener('input',function(){document.getElementById('pay-list').innerHTML=payListHTML(d,this.value.trim());});},
-    // הסכום נקבע בשכר הלימוד של התלמיד בכל בחירה — ערך שנשאר מתלמיד קודם הוא סכום שגוי שנראה נכון.
-    pick:function(d,id){if(!idEq(id,d.sid)){d.sid=id;d.amount=studentTuition(payStudent(d))||0;}},
-    check:function(d){return d.sid?true:(stepsBad(STEP_ERR.pick('תלמיד לרישום התשלום'),'pay-q'),false);},
+    html:function(d){return stepsFaces(payRecent())+stepsName('שם התלמיד','pay-q',(payStudent(d)||{}).name);},
+    wire:function(el,d){document.getElementById('pay-q').dataset.id=d.sid;stepsSug('pay-q',paySug);},
+    pick:function(d,id){stepsFill('pay-q',payStudent({sid:id}).name,id);return false;},
+    // שם שהוקלד במלואו ולא נבחר — נחשב כשהוא של תלמיד אחד. הסכום נקבע בשכר הלימוד של התלמיד בכל בחירה — ערך שנשאר מתלמיד קודם הוא סכום שגוי שנראה נכון.
+    read:function(d){
+      var i=document.getElementById('pay-q'),v=i.value.trim(),l=paySug().filter(function(r){return r.name===v;}),id=i.dataset.id||(l.length===1?l[0].id:'');
+      if(!idEq(id,d.sid)){d.sid=id;d.amount=id?studentTuition(payStudent(d))||0:0;}
+    },
+    check:function(d){return d.sid?true:(stepsBad(STEP_ERR.fld('שם התלמיד'),'pay-q'),false);},
     chip:function(d){return payStudent(d).name;},
     sum:function(d){return [['תלמיד',payStudent(d).name]];}},
   {title:'איך שולם?',to:'לאמצעי התשלום',
