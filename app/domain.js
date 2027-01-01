@@ -189,7 +189,7 @@ async function slSendRows(tbl, rows) {
     out.push(body);
   });
   if (err) return { error: { message: err } };
-  var res = await S.SB.from(tbl).upsert(out, { onConflict: conflict });
+  var res = await S.SB.from(tbl).upsert(out, { onConflict: conflict, defaultToNull: false });
   if (!(res && res.error)) slSyncLog('push', tbl, out.length);
   return res;
 }
